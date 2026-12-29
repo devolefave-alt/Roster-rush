@@ -136,33 +136,39 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: official Stats REST season-level reports across the historical range.
-# isAggregate must remain false here: the API's aggregate mode rejects broad
-# all-era requests on some deployments. Page the season rows and aggregate
-# each player's regular-season totals locally; skaters and goalies are separate.
+# NHL: official NHL Stats REST season-level regular-season reports.
+# Query one season at a time (the API accepts seasonId equality on this route),
+# then aggregate locally. This avoids unsupported all-era filter expressions.
 def fetch_json(url):
     req=urllib.request.Request(url,headers=HEADERS)
-    with urllib.request.urlopen(req,timeout=180) as response:
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req,timeout=120) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail=exc.read().decode("utf-8",errors="replace")[:500]
+        raise RuntimeError(f"NHL API {exc.code} for {url}: {detail}") from exc
 def nhl_season_rows(kind):
-    exp="leagueId=133 and gameTypeId=2 and seasonId>=19171918 and seasonId<=20262027"
-    rows=[];start_at=0;page_size=1000;total=None
-    while total is None or start_at<total:
+    all_rows=[]
+    for start_year in range(1917,2027):
+        season_id=f"{start_year}{start_year+1}"
+        exp=f"seasonId={season_id} and gameTypeId=2"
         params=urllib.parse.urlencode({
-            "isAggregate":"false","isGame":"false","start":str(start_at),
-            "limit":str(page_size),"cayenneExp":exp
+            "isAggregate":"false","isGame":"false","start":"0",
+            "limit":"-1","cayenneExp":exp
         })
-        payload=fetch_json(f"https://api.nhle.com/stats/rest/en/{kind}/summary?{params}")
+        try:
+            payload=fetch_json(f"https://api.nhle.com/stats/rest/en/{kind}/summary?{params}")
+        except RuntimeError as exc:
+            # Very early seasons may not exist in the report; a modern-season
+            # failure is fatal so the build never silently omits recent data.
+            if start_year<1920 and " 400 " in str(exc): continue
+            raise
         batch=payload.get("data",[])
-        if not isinstance(batch,list): raise RuntimeError(f"Invalid NHL {kind} response")
-        total=int(payload.get("total",0))
-        rows.extend(batch)
-        if not batch: break
-        start_at+=len(batch)
-        if start_at>250000: raise RuntimeError(f"NHL {kind} response exceeded safety row limit")
-    if len(rows)<1000:
-        raise RuntimeError(f"NHL {kind} historical season rows unexpectedly small: {len(rows)}")
-    return rows
+        if not isinstance(batch,list): raise RuntimeError(f"Invalid NHL {kind} response for {season_id}")
+        all_rows.extend(batch)
+    if len(all_rows)<1000:
+        raise RuntimeError(f"NHL {kind} historical season rows unexpectedly small: {len(all_rows)}")
+    return all_rows
 nhl={}
 nhl_rows_total={}
 for kind in ("skater","goalie"):
