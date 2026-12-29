@@ -87,13 +87,14 @@ def main():
     current_path = ROOT / "current_players.json"
     # Retire the inflated third-party NHL register. NHL reports fewer than
     # 9,000 historical game participants; the old file had over 20,000 names.
-    # Rebuild NHL from official combined regular-season/playoff career tables.
+    # Rebuild NHL from the public NHL player-ID directory, keeping only IDs
+    # with a recorded last NHL season; active unplayed roster names are added below.
     existing = json.loads(players_path.read_text(encoding="utf-8"))
     players, seen = unique_records([item for item in existing if str(item.get("league", "")).upper() != "NHL"])
 
     nhl_register, nhl_source_rows = fetch_nhl_player_register()
     nhl_names = [profile["name"] for profile in nhl_register]
-    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Stats REST all-time career aggregates (skaters and goaltenders)")
+    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "NHL public player-ID directory filtered to players with a recorded last NHL season")
 
     nfl_csv = fetch(NFL_URL).decode("utf-8-sig")
     nfl_rows = csv.DictReader(io.StringIO(nfl_csv))
