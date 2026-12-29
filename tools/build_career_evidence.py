@@ -174,7 +174,7 @@ if len(nfl_rows)<10000:
     raise RuntimeError(f"nflverse regular+postseason player-season data unexpectedly small: {len(nfl_rows)} rows")
 nfl={}
 for r in nfl_rows:
-    name=r.get("player_name") or r.get("player_display_name") or r.get("display_name") or r.get("player")
+    name=r.get("player_display_name") or r.get("display_name") or r.get("player_name") or r.get("player")
     k=norm(name)
     if not k:continue
     q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":set()})
@@ -182,7 +182,7 @@ for r in nfl_rows:
     if season:q["seasons"].add(season)
     q["games"]+=num(r,"games","games_played","gp")
     # Skill-position and defensive production; multiple stat categories are additive.
-    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
+    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
     for f,w in weights.items():q["production"]+=num(r,f)*w
 for k,q in nfl.items():
     p=profile("NFL",k,q["name"],q["era"],"medium")
