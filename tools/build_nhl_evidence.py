@@ -9,7 +9,7 @@ import json, math, re, unicodedata, urllib.request, urllib.parse
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from nhl_records_utils import fetch_nhl_career_profiles
+from nhl_records_utils import fetch_nhl_career_profiles, fetch_nhl_player_register
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://records.nhl.com/site/api"
@@ -92,6 +92,37 @@ def main():
         player_id = nhl_player_id(profile.get("playerId"))
         if player_id:
             player_id_to_key[player_id] = key
+
+    # Expand the evidence crosswalk to every player with an NHL season in
+    # the public NHL player directory. Players missing a career-stat leaderboard
+    # row get a neutral provisional score and low confidence, not a fabricated
+    # zero-production ranking.
+    directory, directory_source_rows = fetch_nhl_player_register(minimum=7500)
+    for item in directory:
+        name = str(item.get("name") or "").strip()
+        key = norm(name)
+        if not key:
+            continue
+        player_id = nhl_player_id(item.get("playerId"))
+        if key not in profiles:
+            first_digits = re.sub(r"[^0-9]", "", str(item.get("firstSeasonId") or ""))
+            last_digits = re.sub(r"[^0-9]", "", str(item.get("lastSeasonId") or ""))
+            first_year = int(first_digits[:4]) if len(first_digits) >= 4 else 0
+            last_year = int(last_digits[:4]) if len(last_digits) >= 4 else 0
+            era = first_year
+            seasons = max(1, last_year - first_year + 1) if first_year and last_year else 1
+            position = str(item.get("positionGroup") or "").upper()
+            group = "goalie" if position == "G" else "skater"
+            profiles[key] = {
+                "name": name, "playerId": player_id, "era": era,
+                "games": 0.0, "seasons": seasons, "production": 0.0,
+                "positionGroup": group, "allstar": 0.0, "awards": 0.0,
+                "hof": 0, "directoryOnly": True,
+            }
+        if player_id:
+            player_id_to_key[player_id] = key
+    source_rows["player_directory_rows"] = directory_source_rows.get("directory_rows", 0)
+    source_rows["directory_players"] = len(directory)
 
     # Add independent All-Star, major-trophy, and Hockey Hall of Fame signals.
     allstar_seen = set()
@@ -185,9 +216,13 @@ def main():
         era_values = cohorts[(p["positionGroup"], cohort)]
         era_score = percentile(era_values)[key] if len(era_values) >= 15 else group_scores[p["positionGroup"]][key]
         score = round(0.50 * era_score + 0.25 * group_scores[p["positionGroup"]][key] + 0.25 * overall[key])
+        directory_only = bool(p.get("directoryOnly"))
+        if directory_only:
+            score = max(55, score)
         results["NHL:" + key] = {
-            "score": score, "confidence": "high", "source": "nhl-records-career-v1",
-            "calibration": "50% position-and-era percentile + 25% position percentile + 25% league percentile",
+            "score": score, "confidence": "low" if directory_only else "high",
+            "source": "nhl-player-directory-provisional-v1" if directory_only else "nhl-records-career-v1",
+            "calibration": "neutral provisional baseline; no matched career-stat row" if directory_only else "50% position-and-era percentile + 25% position percentile + 25% league percentile",
             "positionGroup": p["positionGroup"], "era": p["era"],
             "evidence": {
                 "games": round(p["games"], 1), "seasons": p["seasons"],
@@ -196,7 +231,7 @@ def main():
                 "awards": round(p.get("awards", 0.0), 2),
                 "hallOfFame": p.get("hof", 0),
             },
-            "sources": ["NHL Stats REST player-season career rows", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
+            "sources": (["NHL public player directory"] if directory_only else ["NHL Records career tables"]) + ["NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
         }
 
     master = load_json(ROOT / "players.json", []) + load_json(ROOT / "current_players.json", [])
@@ -222,16 +257,15 @@ def main():
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
     evidence["sources"]["nhl_career_stats"] = (
-        "https://api.nhle.com/stats/rest/en/skater/summary and https://api.nhle.com/stats/rest/en/goalie/summary "
-        "(one career row per NHL player; statistics sourced from NHL Stats REST)"
+        "NHL Records all-time skater and goalie career tables; public NHL player directory adds verified NHL-season names without leaderboard rows"
     )
     evidence["sources"]["nhl_honors"] = (
         f"{BASE}/all-star-skater-career-stats, {BASE}/all-star-goaltender-career-stats, "
         f"{BASE}/trophy, {BASE}/award-details, and {BASE}/hof/players"
     )
     evidence["method"] = (
-        "NHL Stats REST player-season career totals, NHL Records All-Star games, major trophy awards, "
-        "and Hall of Fame status, ranked within skater/goalie groups and career-start eras"
+        "NHL Records career tables plus low-confidence public-directory fallbacks for players with an NHL season, "
+        "NHL All-Star games, major trophy awards, and Hall of Fame status"
     )
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
@@ -246,7 +280,7 @@ def main():
         anchor = anchors.get(name_key)
         score = round(0.25 * record["score"] + 0.75 * anchor) if isinstance(anchor, (int, float)) else record["score"]
         recognition_players[key] = {
-            "score": score, "confidence": "medium" if isinstance(anchor, (int, float)) else "high",
+            "score": score, "confidence": "medium" if isinstance(anchor, (int, float)) else record["confidence"],
             "source": record["source"],
             "calibration": "75% reviewed recognition anchor + 25% career evidence" if isinstance(anchor, (int, float)) else record["calibration"],
         }
