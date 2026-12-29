@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Build evidence-derived career profiles and a first-pass recognition proxy.
+
+This is deliberately transparent: measurable career evidence is a proxy for
+recognition, not a public-awareness survey. Missing source coverage stays
+provisional. All downloads are public and require no API key.
+"""
+from __future__ import annotations
+import csv, io, json, math, re, unicodedata, urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+HEADERS={"User-Agent":"RosterRushEvidenceIndex/1.0 (public research project)"}
+URLS={
+ "mlb_people":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/People.csv",
+ "mlb_awards":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/AwardsPlayers.csv",
+ "mlb_allstar":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/AllstarFull.csv",
+ "mlb_hof":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/HallOfFame.csv",
+ "mlb_batting":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/Batting.csv",
+ "mlb_pitching":"https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/main/data/Pitching.csv",
+ "nba_totals":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Totals.csv",
+ "nba_allstar":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/All-Star%20Selections.csv",
+ "nba_teams":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/End%20of%20Season%20Teams.csv",
+ "nba_awards":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Award%20Shares.csv",
+ "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
+ "nhl_stats":"https://raw.githubusercontent.com/Data-Dunkers/data/main/NHL/player/nhl_player_stats_all.csv",
+ "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_post_1999.csv",
+}
+def fetch_csv(key):
+    req=urllib.request.Request(URLS[key],headers=HEADERS)
+    with urllib.request.urlopen(req,timeout=120) as r: raw=r.read()
+    return list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig",errors="replace"))))
+def norm(s):
+    s=unicodedata.normalize("NFKD",str(s or "").casefold())
+    s="".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]","",s)
+def num(row,*keys):
+    for k in keys:
+        v=row.get(k)
+        try:
+            if v not in (None,"","NA","nan","NaN"): return float(v)
+        except (TypeError,ValueError): pass
+    return 0.0
+def add(store,key,field,value):
+    if key and value: store[key][field]+=value
+def percentile(values):
+    if len(values)<2: return {k:50.0 for k in values}
+    ordered=sorted((v,k) for k,v in values.items())
+    n=len(ordered); out={}
+    i=0
+    while i<n:
+        j=i+1
+        while j<n and ordered[j][0]==ordered[i][0]: j+=1
+        p=100*((i+j-1)/2)/(n-1)
+        for _,k in ordered[i:j]: out[k]=p
+        i=j
+    return out
+def safe_rows(key,minimum):
+    rows=fetch_csv(key)
+    if len(rows)<minimum: raise RuntimeError(f"{key} source unexpectedly small: {len(rows)}")
+    return rows
+
+profiles={}
+def profile(league,key,source,era,confidence="medium"):
+    p=profiles.setdefault(league+":"+key,{"league":league,"name":source,"era":era,"confidence":confidence,"evidence":defaultdict(float),"sources":set()})
+    p["sources"].add(source)
+    return p
+# MLB: Lahman/SABR IDs link every table, avoiding name collisions.
+people=safe_rows("mlb_people",20000)
+mlb_id={r.get("playerID"):r for r in people}
+mlb={}
+def mp(pid):
+    person=mlb_id.get(pid)
+    if not person: return None
+    k=norm((person.get("nameFirst","")+" "+person.get("nameLast","")).strip())
+    if not k:return None
+    era=int(num(person,"debut") or 0)
+    q=mlb.setdefault(k,{"name":(person.get("nameFirst","")+" "+person.get("nameLast","")).strip(),"era":era,"gp":0,"bat":defaultdict(float),"pit":defaultdict(float),"awards":0,"allstar":0,"hof":0})
+    return q
+for r in safe_rows("mlb_batting",100000):
+    q=mp(r.get("playerID"))
+    if q:
+        q["gp"]+=num(r,"G")
+        for f in ("H","HR","R","RBI","SB","BB","2B","3B"): q["bat"][f]+=num(r,f)
+for r in safe_rows("mlb_pitching",50000):
+    q=mp(r.get("playerID"))
+    if q:
+        q["gp"]+=num(r,"G")
+        for f in ("W","SV","SO","IPouts","SHO","CG"): q["pit"][f]+=num(r,f)
+for r in safe_rows("mlb_awards",5000):
+    q=mp(r.get("playerID"))
+    if q:
+        award=(r.get("awardID") or "").lower()
+        weights={"most valuable player":12,"cy young award":12,"rookie of the year":8,"gold glove":3,"silver slugger":3,"triple crown":12,"manager of the year":0}
+        q["awards"]+=next((w for a,w in weights.items() if a in award),1 if "all-star" in award else 0.5)
+for r in safe_rows("mlb_allstar",1000):
+    q=mp(r.get("playerID"))
+    if q:q["allstar"]+=1
+for r in safe_rows("mlb_hof",1000):
+    q=mp(r.get("playerID"))
+    if q and r.get("inducted")=="Y" and r.get("category")=="Player":q["hof"]=1
+for k,q in mlb.items():
+    p=profile("MLB",k,q["name"],q["era"],"high")
+    ev=p["evidence"]; ev["awards"]=q["awards"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
+    ev["production"]=sum(math.log1p(q["bat"][x])*w for x,w in {"H":.25,"HR":1.0,"R":.18,"RBI":.18,"SB":.15,"BB":.08}.items())+sum(math.log1p(q["pit"][x])*w for x,w in {"W":.8,"SV":.5,"SO":.3,"IPouts":.025,"SHO":1.0}.items())
+# NBA: season totals + independent accolades / HOF flags.
+nba={}
+for r in safe_rows("nba_career",4000):
+    k=norm(r.get("player"))
+    if k:nba[k]={"name":r.get("player"),"era":int(num(r,"from") or 0),"gp":0,"stats":defaultdict(float),"allstar":0,"teams":0,"awards":0,"hof":1 if r.get("hof","").lower()=="true" else 0}
+for r in safe_rows("nba_totals",5000):
+    k=norm(r.get("player"))
+    if not k:continue
+    q=nba.setdefault(k,{"name":r.get("player"),"era":int(num(r,"season") or 0),"gp":0,"stats":defaultdict(float),"allstar":0,"teams":0,"awards":0,"hof":0})
+    for f in ("g","pts","trb","ast","stl","blk","mp"):q["stats"][f]+=num(r,f)
+    q["gp"]+=num(r,"g")
+for r in safe_rows("nba_allstar",100):
+    k=norm(r.get("player"))
+    if k in nba:nba[k]["allstar"]+=1
+for r in safe_rows("nba_teams",100):
+    k=norm(r.get("player"))
+    if k in nba:
+        typ=(r.get("type") or "").lower()
+        nba[k]["teams"]+=3 if "all-nba" in typ else 1.5 if "all-defense" in typ else 0.5
+for r in safe_rows("nba_awards",100):
+    k=norm(r.get("player"))
+    if k in nba:
+        award=(r.get("award") or "").lower()
+        share=num(r,"share")
+        nba[k]["awards"]+=share*(12 if "mvp" in award else 8 if "dpoy" in award or "roy" in award else 4)
+for k,q in nba.items():
+    p=profile("NBA",k,q["name"],q["era"],"high")
+    ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
+    ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
+# NHL: public season-level skater dataset. It begins in 1990; earlier names remain unscored.
+nhl_rows=safe_rows("nhl_stats",10000)
+nhl={}
+for r in nhl_rows:
+    k=norm(r.get("Name"))
+    if not k:continue
+    season=(r.get("Season") or "")[:4]
+    q=nhl.setdefault(k,{"name":r.get("Name"),"era":int(season or 0),"gp":0,"g":0,"a":0,"pts":0,"seasons":set()})
+    q["gp"]+=num(r,"GP");q["g"]+=num(r,"G");q["a"]+=num(r,"A");q["pts"]+=num(r,"PTS")
+    if season:q["seasons"].add(season)
+for k,q in nhl.items():
+    p=profile("NHL",k,q["name"],q["era"],"medium")
+    ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=math.log1p(q["pts"])*1.0+math.log1p(q["g"])*.35+math.log1p(q["a"])*.25;ev["seasons"]=len(q["seasons"])
+# NFL: nflverse post-1999 player-season summary. Field aliases are intentionally tolerant.
+nfl_rows=safe_rows("nfl_stats",1000)
+nfl={}
+for r in nfl_rows:
+    name=r.get("player_name") or r.get("display_name") or r.get("player")
+    k=norm(name)
+    if not k:continue
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":set()})
+    season=str(r.get("season") or "")
+    if season:q["seasons"].add(season)
+    q["games"]+=num(r,"games","games_played","gp")
+    # Skill-position and defensive production; multiple stat categories are additive.
+    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
+    for f,w in weights.items():q["production"]+=num(r,f)*w
+for k,q in nfl.items():
+    p=profile("NFL",k,q["name"],q["era"],"medium")
+    ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(q["production"]);ev["seasons"]=len(q["seasons"])
+# Convert raw evidence into percentile scores within league and broad era cohorts.
+by_league=defaultdict(list)
+for key,p in profiles.items():
+    e=p["evidence"]
+    raw=math.log1p(e["awards"])*1.8+math.log1p(e["allstar"])*1.2+e["hof"]*2.5+math.log1p(e["production"])*1.0+math.log1p(e["games"])*.45+math.log1p(e["seasons"])*.25
+    p["rawEvidence"]=raw
+    era=p["era"]
+    # Broad 10-year cohorts; missing or pre-modern years grouped as unknown.
+    cohort=(era//10)*10 if era>=1900 else 0
+    by_league[p["league"]].append((key,raw,cohort))
+results={}
+for league,items in by_league.items():
+    overall=percentile({k:v for k,v,_ in items})
+    cohorts=defaultdict(dict)
+    for k,v,c in items:cohorts[c][k]=v
+    for k,v,c in items:
+        within=percentile(cohorts[c])[k] if len(cohorts[c])>=15 else overall[k]
+        score=round(.65*within+.35*overall[k])
+        p=profiles[league+":"+k]
+        results[league+":"+k]={"score":score,"confidence":p["confidence"],"source":"career-evidence-v1","era":p["era"],"evidence":{a:round(b,2) for a,b in p["evidence"].items()},"sources":sorted(p["sources"])}
+# Match source evidence to the actual roster/name database by exact normalized full name.
+master=json.loads((ROOT/"players.json").read_text(encoding="utf-8"))+json.loads((ROOT/"current_players.json").read_text(encoding="utf-8"))
+matched={}
+for person in master:
+    k=person["league"]+":"+norm(person["name"])
+    if k in results:matched[k]=results[k]
+coverage={l:sum(1 for p in master if p["league"]==l and l+":"+norm(p["name"]) in matched) for l in ("NFL","NBA","MLB","NHL")}
+counts={l:sum(1 for p in master if p["league"]==l) for l in ("NFL","NBA","MLB","NHL")}
+payload={"version":1,"generatedAt":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),"method":"career-evidence proxy; award/accolade, career production, longevity; percentiles blended within 10-year era cohort and full league","coverage":{l:{"matched":coverage[l],"players":counts[l],"percent":round(100*coverage[l]/max(1,counts[l]),2)} for l in counts},"players":matched,"sources":URLS}
+(ROOT/"career_evidence.json").write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+# Evidence scores become the recognition estimate when available. Curated anchors are
+# retained only as a fallback/calibration reference; never overwrite evidence.
+anchors=json.loads((ROOT/"recognition_anchors.json").read_text(encoding="utf-8"))["players"]
+anchor_map={}
+for name,score in anchors.items():
+    for league in ("NFL","NBA","MLB","NHL"):
+        key=league+":"+norm(name)
+        if key in matched:anchor_map[key]=score
+old=json.loads((ROOT/"recognition.json").read_text(encoding="utf-8"))
+out={}
+for key,rec in matched.items():
+    out[key]={"score":rec["score"],"confidence":rec["confidence"],"source":"career-evidence-v1"}
+for key,score in old.get("players",{}).items():
+    if key not in out:out[key]=score
+recognition={"version":3,"scale":"0-100; higher means stronger career evidence and is used as a recognition proxy, not measured public awareness","methodology":"Evidence-based career proxy generated from league career stats, awards and longevity. It is not a direct survey of name recognition. See RECOGNITION_METHODOLOGY.md.","defaultRecognitionScore":55,"defaultConfidence":"low","playerCount":len(master),"scoredPlayerCount":len(out),"coveragePercent":round(100*len(out)/max(1,len(master)),2),"players":out}
+(ROOT/"recognition.json").write_text(json.dumps(recognition,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+print(json.dumps({"coverage":payload["coverage"],"recognition_coverage_percent":recognition["coveragePercent"],"scored":len(out)},indent=2))
