@@ -1,6 +1,6 @@
 # Roster Rush player database
 
-Last assembled: 2026-12-29
+Last assembled: 2026-12-28
 
 ## File format
 
