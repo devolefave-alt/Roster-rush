@@ -24,7 +24,8 @@ URLS={
  "nba_teams":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/End%20of%20Season%20Teams.csv",
  "nba_awards":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Award%20Shares.csv",
  "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
- "nhl_stats":"https://raw.githubusercontent.com/Data-Dunkers/data/main/NHL/player/nhl_player_stats_all.csv",
+ "nhl_stats":"https://github.com/Data-Dunkers/data/tree/main/NHL/player (annual season files, 1990 onward)",
+ "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/tag/stats_player (annual regular-plus-postseason files, 1999 onward)",
 
 }
 def fetch_csv(key):
@@ -164,8 +165,11 @@ nfl_rows=[]
 for season in range(1999,2027):
     url=f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_regpost_{season}.csv"
     req=urllib.request.Request(url,headers=HEADERS)
-    with urllib.request.urlopen(req,timeout=120) as response:
-        nfl_rows.extend(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+    try:
+        with urllib.request.urlopen(req,timeout=120) as response:
+            nfl_rows.extend(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404: raise
 if len(nfl_rows)<10000:
     raise RuntimeError(f"nflverse regular+postseason player-season data unexpectedly small: {len(nfl_rows)} rows")
 nfl={}
