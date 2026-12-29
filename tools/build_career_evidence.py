@@ -136,9 +136,9 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: official NHL Stats REST season-level regular-season reports.
-# Query one season at a time (the API accepts seasonId equality on this route),
-# then aggregate locally. This avoids unsupported all-era filter expressions.
+# NHL: official Stats REST season-level regular-season reports.
+# This API rejects equality filters on seasonId; use an inclusive range where
+# lower and upper bounds are the same season, then aggregate locally.
 def fetch_json(url):
     req=urllib.request.Request(url,headers=HEADERS)
     try:
@@ -151,7 +151,7 @@ def nhl_season_rows(kind):
     all_rows=[]
     for start_year in range(1917,2027):
         season_id=f"{start_year}{start_year+1}"
-        exp=f"seasonId={season_id} and gameTypeId=2"
+        exp=f"gameTypeId=2 and seasonId>={season_id} and seasonId<={season_id}"
         params=urllib.parse.urlencode({
             "isAggregate":"false","isGame":"false","start":"0",
             "limit":"-1","cayenneExp":exp
@@ -159,9 +159,8 @@ def nhl_season_rows(kind):
         try:
             payload=fetch_json(f"https://api.nhle.com/stats/rest/en/{kind}/summary?{params}")
         except RuntimeError as exc:
-            # Very early seasons may not exist in the report; a modern-season
-            # failure is fatal so the build never silently omits recent data.
-            if start_year<1920 and " 400 " in str(exc): continue
+            # No report for an early season is acceptable only before 1925.
+            if start_year<1925 and "Unsupported request (SEASON)" in str(exc): continue
             raise
         batch=payload.get("data",[])
         if not isinstance(batch,list): raise RuntimeError(f"Invalid NHL {kind} response for {season_id}")
