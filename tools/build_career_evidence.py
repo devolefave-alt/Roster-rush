@@ -136,61 +136,45 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: official Stats REST season-level regular-season reports.
-# This API rejects equality filters on seasonId; use an inclusive range where
-# lower and upper bounds are the same season, then aggregate locally.
+# NHL: official all-time regular-season aggregates from the NHL Stats REST API.
+# A single lower-bound season filter avoids unsupported equality/range forms.
 def fetch_json(url):
     req=urllib.request.Request(url,headers=HEADERS)
     try:
-        with urllib.request.urlopen(req,timeout=120) as response:
+        with urllib.request.urlopen(req,timeout=180) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail=exc.read().decode("utf-8",errors="replace")[:500]
         raise RuntimeError(f"NHL API {exc.code} for {url}: {detail}") from exc
-def nhl_season_rows(kind):
-    all_rows=[]
-    for start_year in range(1917,2027):
-        season_id=f"{start_year}{start_year+1}"
-        exp=f"gameTypeId=2 and seasonId<={season_id} and seasonId>={season_id}"
-        params=urllib.parse.urlencode({
-            "isAggregate":"false","isGame":"false","start":"0",
-            "limit":"-1","cayenneExp":exp
-        })
-        try:
-            payload=fetch_json(f"https://api.nhle.com/stats/rest/en/{kind}/summary?{params}")
-        except RuntimeError as exc:
-            # No report for an early season is acceptable only before 1925.
-            if start_year<1925 and "Unsupported request (SEASON)" in str(exc): continue
-            raise
-        batch=payload.get("data",[])
-        if not isinstance(batch,list): raise RuntimeError(f"Invalid NHL {kind} response for {season_id}")
-        all_rows.extend(batch)
-    if len(all_rows)<1000:
-        raise RuntimeError(f"NHL {kind} historical season rows unexpectedly small: {len(all_rows)}")
-    return all_rows
+def nhl_report(kind):
+    exp="gameTypeId=2 and seasonId>=19171918"
+    params=urllib.parse.urlencode({"isAggregate":"true","isGame":"false","start":"0","limit":"-1","cayenneExp":exp})
+    payload=fetch_json(f"https://api.nhle.com/stats/rest/en/{kind}/summary?{params}")
+    rows=payload.get("data",[])
+    if not isinstance(rows,list) or len(rows)<500:
+        raise RuntimeError(f"NHL {kind} all-time report unexpectedly small: {payload.get('total')}")
+    return rows
 nhl={}
 nhl_rows_total={}
 for kind in ("skater","goalie"):
-    rows=nhl_season_rows(kind)
+    rows=nhl_report(kind)
     nhl_rows_total[kind]=len(rows)
     for r in rows:
         name=r.get("skaterFullName") or r.get("goalieFullName") or r.get("playerName")
         k=norm(name)
         if not k: continue
-        season=int(num(r,"seasonId") or 0)
-        q=nhl.setdefault(k,{"name":name,"era":season//10000 if season else 0,"gp":0,"production":0.0,"goalie":False,"seasons":set()})
+        q=nhl.setdefault(k,{"name":name,"era":0,"gp":0,"production":0.0,"goalie":False})
         q["gp"]+=num(r,"gamesPlayed","games")
-        if season:q["seasons"].add(season)
         if kind=="skater":
             q["production"]+=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
         else:
             q["goalie"]=True
             q["production"]+=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
 if len(nhl)<5000:
-    raise RuntimeError(f"NHL historical player coverage unexpectedly small: {len(nhl)}, rows={nhl_rows_total}")
+    raise RuntimeError(f"NHL all-time player coverage unexpectedly small: {len(nhl)}, rows={nhl_rows_total}")
 for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"high")
-    ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["seasons"]=len(q["seasons"]);ev["goalie"]=1 if q["goalie"] else 0
+    ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["goalie"]=1 if q["goalie"] else 0
 # NFL: PFR-derived historical player register gives career spans across eras;
 # nflverse supplies detailed production from 1999 onward.
 pfr_url="https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_list.csv"
