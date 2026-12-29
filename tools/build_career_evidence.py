@@ -222,6 +222,18 @@ for k,q in nhl.items():
     if p:
         p["evidence"]["allstar"]=q.get("allstar",0)
         p["evidence"]["hof"]=q.get("hof",0)
+def nfl_position_group(value):
+    p=str(value or "").upper().strip()
+    if p in {"QB","QUARTERBACK"}: return "QB"
+    if p in {"RB","HB","FB","TB","RUNNING BACK","FULLBACK"}: return "RB"
+    if p in {"WR","WIDE RECEIVER"}: return "WR"
+    if p in {"TE","TIGHT END"}: return "TE"
+    if p in {"C","G","T","OT","OG","OL","CENTER","GUARD","TACKLE","OFFENSIVE LINE"}: return "OL"
+    if p in {"DE","DT","NT","DL","EDGE","DEFENSIVE LINE"}: return "DL"
+    if p in {"LB","ILB","OLB","MLB","LINEBACKER"}: return "LB"
+    if p in {"CB","S","FS","SS","DB","SAFETY","CORNERBACK","DEFENSIVE BACK"}: return "DB"
+    if p in {"K","P","LS","PK","KICKER","PUNTER","LONG SNAPPER"}: return "K/P"
+    return "Other"
 # NFL: PFR-derived historical player register gives career spans across eras;
 # nflverse supplies detailed production from 1999 onward.
 pfr_url="https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_list.csv"
@@ -235,8 +247,9 @@ for r in pfr_rows:
     name=r.get("name");k=norm(name)
     if not k: continue
     begin=num(r,"career_begin");end=num(r,"career_end")
-    q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0})
+    q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0,"position":r.get("position","")})
     if begin and end:q["seasons"]=max(q["seasons"],int(end-begin+1))
+    q["position"]=q.get("position") or r.get("position","")
 # Drafted-player career honors and approximate value from nflverse/PFR (1980 onward).
 # This adds Hall of Fame, All-Pro, Pro Bowl, and career value signals.
 draft_url="https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv"
@@ -249,9 +262,10 @@ for r in draft_rows:
     name=r.get("pfr_player_name") or r.get("name_display") or r.get("player_name")
     k=norm(name)
     if not k: continue
-    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0,"position":r.get("position","")})
     hof=str(r.get("hof","")).strip().lower() in ("true","1","yes","y")
     q["hof"]=max(q.get("hof",0),1 if hof else 0)
+    q["position"]=q.get("position") or r.get("position","")
     q["awards"]=q.get("awards",0)+num(r,"allpro")*6+num(r,"probowls")*1.5
     q["production"]+=num(r,"w_av","av")
 # PFR-derived career totals provide all-era NFL production in one source.
@@ -265,8 +279,9 @@ for r in pfr_stats:
     name=r.get("name");k=norm(name)
     if not k:continue
     begin=num(r,"career_begin");end=num(r,"career_end")
-    q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0,"position":r.get("position","")})
     q["games"]+=num(r,"games_reg")+num(r,"games_post")
+    q["position"]=q.get("position") or r.get("position","")
     if begin and end:q["seasons"]=max(q["seasons"],int(end-begin+1))
     weights={"pass_yds":.002,"pass_td":.8,"rush_yds":.006,"rush_td":1.0,"rec_yds":.006,"rec_td":1.0,"rec":.04,"def_int":1.0,"sacks":1.0,"tackles_combined":.04,"punt_ret_yds":.003,"kick_ret_yds":.003}
     for stat,weight in weights.items():
@@ -296,8 +311,9 @@ for r in nfl_rows:
         # field-goal / extra-point evidence without duplicating other stats.
         nfl[k]["production"]+=num(r,"fg_made")*.5+num(r,"pat_made")*.1+num(r,"gwfg_made")*1.5
         continue
-    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0,"position":r.get("position") or r.get("position_group","")})
     q["games"]+=num(r,"games","games_played","gp")
+    q["position"]=q.get("position") or r.get("position") or r.get("position_group","")
     season=int(num(r,"season") or 0)
     if season:nflverse_seasons[k].add(season)
     weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0,"punt_return_yards":.003,"kickoff_return_yards":.003,"fg_made":.5,"pat_made":.1,"gwfg_made":1.5}
@@ -305,28 +321,44 @@ for r in nfl_rows:
 for k,seasons in nflverse_seasons.items():
     nfl[k]["seasons"]=max(nfl[k]["seasons"],len(seasons))
 for k,q in nfl.items():
-    p=profile("NFL",k,q["name"],q["era"],"high" if q["seasons"] else "medium")
+    group=nfl_position_group(q.get("position"))
+    p=profile("NFL",k,q["name"],q["era"],"low" if group in ("OL","K/P","Other") else ("high" if q["seasons"] else "medium"))
+    p["positionGroup"]=group
     ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(max(0.0,q["production"]));ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
-# Convert raw evidence into percentile scores within league and broad era cohorts.
+# Convert raw evidence into league/era percentiles. NFL scores are adjusted
+# within position groups, then blended with the full-league percentile.
 by_league=defaultdict(list)
 for key,p in profiles.items():
     e=p["evidence"]
     raw=math.log1p(e["awards"])*1.8+math.log1p(e["allstar"])*1.2+e["hof"]*2.5+math.log1p(e["production"])*1.0+math.log1p(e["games"])*.45+math.log1p(e["seasons"])*.25
     p["rawEvidence"]=raw
     era=p["era"]
-    # Broad 10-year cohorts; missing or pre-modern years grouped as unknown.
     cohort=(era//10)*10 if era>=1900 else 0
     by_league[p["league"]].append((key,raw,cohort))
 results={}
 for league,items in by_league.items():
     overall=percentile({k:v for k,v,_ in items})
-    cohorts=defaultdict(dict)
-    for k,v,c in items:cohorts[c][k]=v
-    for k,v,c in items:
-        within=percentile(cohorts[c])[k] if len(cohorts[c])>=15 else overall[k]
-        score=round(.65*within+.35*overall[k])
-        p=profiles[k]
-        results[k]={"score":score,"confidence":p["confidence"],"source":"career-evidence-v1","era":p["era"],"evidence":{a:round(b,2) for a,b in p["evidence"].items()},"sources":sorted(p["sources"])}
+    if league=="NFL":
+        groups=defaultdict(list)
+        for key,value,cohort in items:
+            groups[profiles[key].get("positionGroup","Other")].append((key,value,cohort))
+        for group,group_items in groups.items():
+            group_overall=percentile({k:v for k,v,_ in group_items})
+            cohorts=defaultdict(dict)
+            for k,v,cohort in group_items: cohorts[cohort][k]=v
+            for k,v,cohort in group_items:
+                era_score=percentile(cohorts[cohort])[k] if len(cohorts[cohort])>=15 else group_overall[k]
+                score=round(.50*era_score+.25*group_overall[k]+.25*overall[k])
+                p=profiles[k]
+                results[k]={"score":score,"confidence":p["confidence"],"source":"career-evidence-v1","era":p["era"],"positionGroup":group,"evidence":{a:round(b,2) for a,b in p["evidence"].items()},"sources":sorted(p["sources"])}
+    else:
+        cohorts=defaultdict(dict)
+        for k,v,cohort in items: cohorts[cohort][k]=v
+        for k,v,cohort in items:
+            within=percentile(cohorts[cohort])[k] if len(cohorts[cohort])>=15 else overall[k]
+            score=round(.65*within+.35*overall[k])
+            p=profiles[k]
+            results[k]={"score":score,"confidence":p["confidence"],"source":"career-evidence-v1","era":p["era"],"evidence":{a:round(b,2) for a,b in p["evidence"].items()},"sources":sorted(p["sources"])}
 # Match source evidence to the actual roster/name database by exact normalized full name.
 master=json.loads((ROOT/"players.json").read_text(encoding="utf-8"))+json.loads((ROOT/"current_players.json").read_text(encoding="utf-8"))
 matched={}
