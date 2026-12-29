@@ -27,6 +27,7 @@ URLS={
  "nhl_stats":"https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary (season-by-season regular-season aggregates, 1917-present)",
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
  "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/tag/stats_player (annual regular-plus-postseason stats, 1999 onward)",
+ "nfl_draft":"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv (PFR career honors and value, drafted players 1980 onward)",
 
 }
 def fetch_csv(key):
