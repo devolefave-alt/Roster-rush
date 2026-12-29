@@ -6,7 +6,7 @@ unavailable or its coverage is implausibly small; it never publishes partial dat
 """
 from __future__ import annotations
 import csv, io, json, re, unicodedata, urllib.request
-from nhl_records_utils import fetch_nhl_career_profiles
+from nhl_records_utils import fetch_nhl_player_register
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -91,9 +91,9 @@ def main():
     existing = json.loads(players_path.read_text(encoding="utf-8"))
     players, seen = unique_records([item for item in existing if str(item.get("league", "")).upper() != "NHL"])
 
-    nhl_profiles, nhl_source_rows = fetch_nhl_career_profiles()
-    nhl_names = [profile["name"] for profile in nhl_profiles.values()]
-    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Records all-time career stats (regular season and playoffs; skaters and goalies)")
+    nhl_register, nhl_source_rows = fetch_nhl_player_register()
+    nhl_names = [profile["name"] for profile in nhl_register]
+    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Records player master register")
 
     nfl_csv = fetch(NFL_URL).decode("utf-8-sig")
     nfl_rows = csv.DictReader(io.StringIO(nfl_csv))
