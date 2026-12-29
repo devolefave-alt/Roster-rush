@@ -110,8 +110,8 @@ def main():
     nhl_names = []
     nhl_source_rows = {}
     for kind, endpoint in (
-        ("skaters", "skater-career-scoring-regular-season"),
-        ("goalies", "goalie-career-stats"),
+        ("skaters", "skater-career-scoring-regular-plus-playoffs"),
+        ("goalies", "goalie_career_stats_incl_playoffs"),
     ):
         rows = nhl_records(endpoint)
         nhl_source_rows[kind] = len(rows)
