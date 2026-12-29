@@ -194,7 +194,7 @@ for league,items in by_league.items():
     for k,v,c in items:
         within=percentile(cohorts[c])[k] if len(cohorts[c])>=15 else overall[k]
         score=round(.65*within+.35*overall[k])
-        p=profiles[league+":"+k]
+        p=profiles[k]
         results[league+":"+k]={"score":score,"confidence":p["confidence"],"source":"career-evidence-v1","era":p["era"],"evidence":{a:round(b,2) for a,b in p["evidence"].items()},"sources":sorted(p["sources"])}
 # Match source evidence to the actual roster/name database by exact normalized full name.
 master=json.loads((ROOT/"players.json").read_text(encoding="utf-8"))+json.loads((ROOT/"current_players.json").read_text(encoding="utf-8"))
