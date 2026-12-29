@@ -2,7 +2,7 @@
 
 ## Files
 - `index.html` — playable game; loads the player database from `players.json`.
-- `players.json` — historical player-name database (56,527 records).
+- `players.json` — historical player-name database (60,511 records).
 - `current_players.json` — dated current-roster additions from all four leagues.
 - `DATABASE_SOURCES.md` — source notes, methodology, and coverage limitations.
 
@@ -22,11 +22,11 @@ This is a static site and can be hosted on a free static-site plan. The publishe
 - Local leaderboard stored in the current browser.
 
 ## Database
-The current database contains 57,179 unique name records across the four leagues:
+The current database contains 60,931 unique name records across the four leagues:
 - NFL: 25,522
 - NBA: 5,165
 - MLB: 20,894
-- NHL: 5,598
+- NHL: 9,350
 
 NFL coverage uses the nflverse roster register (1974 onward) plus earlier curated names; NBA coverage uses an all-time index spanning 1946–47 through 2026–27. MLB uses a debut-filtered historical register; NHL uses official all-time NHL Records career tables for skaters and goalies, with a dated current-roster supplement. The combined dataset is broad but not certified exhaustive. See [DATABASE_SOURCES.md](DATABASE_SOURCES.md) for source limits.
 
