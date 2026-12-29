@@ -136,40 +136,52 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: official NHL Stats REST aggregate across the full historical season range.
-# The API rejects equality on seasonId ("Unsupported request (SEASON)"); use
-# inclusive <= and >= filters as required by its aggregate query syntax.
+# NHL: NHL's legacy all-time aggregate reports are used here because the
+# current summary endpoint rejects the broad season-range aggregate request.
+# These reports cover regular-season skaters and goalies separately.
 def fetch_json(url):
     req=urllib.request.Request(url,headers=HEADERS)
     with urllib.request.urlopen(req,timeout=180) as response:
         return json.loads(response.read().decode("utf-8"))
-def nhl_report(kind):
-    exp="gameTypeId=2 and seasonId<=20262027 and seasonId>=19171918"
-    url=(f"https://api.nhle.com/stats/rest/en/{kind}/summary"
-         f"?isAggregate=true&isGame=false&start=0&limit=-1&cayenneExp={urllib.parse.quote(exp)}")
-    payload=fetch_json(url)
-    rows=payload.get("data",[])
-    if not isinstance(rows,list) or len(rows)<1000:
-        raise RuntimeError(f"NHL {kind} all-era aggregate unexpectedly small")
-    return rows
+def nhl_legacy_report(kind):
+    endpoint="skaters" if kind=="skater" else "goalies"
+    exp="leagueId=133 and gameTypeId=2 and seasonId>=19171918 and seasonId<=20262027"
+    all_rows=[];start_at=0;page_size=1000
+    while True:
+        params=urllib.parse.urlencode({
+            "isAggregate":"true","reportType":"basic","isGame":"false",
+            "reportName":"skatersummary" if kind=="skater" else "goaliesummary",
+            "cayenneExp":exp,"start":str(start_at),"limit":str(page_size)
+        })
+        payload=fetch_json(f"https://api.nhle.com/stats/rest/{endpoint}?{params}")
+        rows=payload.get("data",payload.get("stats",[]))
+        if not isinstance(rows,list): raise RuntimeError(f"Invalid NHL {kind} response")
+        all_rows.extend(rows)
+        total=int(payload.get("total",len(all_rows)))
+        if not rows or len(all_rows)>=total: break
+        start_at+=len(rows)
+        if start_at>50000: raise RuntimeError(f"NHL {kind} report exceeded safety row limit")
+    if len(all_rows)<500:
+        raise RuntimeError(f"NHL {kind} historical aggregate unexpectedly small: {len(all_rows)}")
+    return all_rows
 nhl={}
-nhl_rows_total={"skater":0,"goalie":0}
+nhl_rows_total={}
 for kind in ("skater","goalie"):
-    rows=nhl_report(kind)
+    rows=nhl_legacy_report(kind)
     nhl_rows_total[kind]=len(rows)
     for r in rows:
-        name=r.get("skaterFullName") or r.get("goalieFullName") or r.get("playerName")
+        name=r.get("playerName") or r.get("skaterFullName") or r.get("goalieFullName") or r.get("fullName")
         k=norm(name)
         if not k: continue
         q=nhl.setdefault(k,{"name":name,"era":0,"gp":0,"production":0.0,"goalie":False})
-        q["gp"]+=num(r,"gamesPlayed","games")
+        q["gp"]+=num(r,"gamesPlayed","games","gp")
         if kind=="skater":
-            q["production"]+=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
+            q["production"]+=math.log1p(num(r,"points","pts"))+math.log1p(num(r,"goals","g"))*.35+math.log1p(num(r,"assists","a"))*.25
         else:
             q["goalie"]=True
-            q["production"]+=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
-if len(nhl)<5000 or nhl_rows_total["skater"]<3000 or nhl_rows_total["goalie"]<500:
-    raise RuntimeError(f"NHL all-era reports unexpectedly small: players={len(nhl)}, rows={nhl_rows_total}")
+            q["production"]+=math.log1p(num(r,"wins","w"))*.9+math.log1p(num(r,"shutouts","so"))*1.2+math.log1p(num(r,"saves"))*.03
+if len(nhl)<5000:
+    raise RuntimeError(f"NHL historical player coverage unexpectedly small: {len(nhl)}")
 for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["goalie"]=1 if q["goalie"] else 0
