@@ -5,7 +5,7 @@ Sources are public, no API key required. The script fails closed when a source i
 unavailable or its coverage is implausibly small; it never publishes partial data.
 """
 from __future__ import annotations
-import csv, io, json, re, unicodedata, urllib.request
+import csv, io, json, re, unicodedata, urllib.request, urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -84,7 +84,51 @@ def update_table(text: str, counts: dict[str, int], total: int) -> str:
 def main():
     players_path = ROOT / "players.json"
     current_path = ROOT / "current_players.json"
-    players, seen = unique_records(json.loads(players_path.read_text(encoding="utf-8")))
+    # Rebuild NHL from official NHL Records career tables rather than
+    # preserving the old third-party register, which included many names
+    # without a verified NHL game appearance.
+    existing = json.loads(players_path.read_text(encoding="utf-8"))
+    players, seen = unique_records([item for item in existing if str(item.get("league", "")).upper() != "NHL"])
+
+    def nhl_records(endpoint):
+        rows, start, total = [], 0, None
+        while total is None or start < total:
+            query = urllib.parse.urlencode({"start": start, "limit": 1000})
+            payload = json.loads(fetch(f"https://records.nhl.com/site/api/{endpoint}?{query}").decode("utf-8"))
+            batch = payload.get("data", [])
+            if not isinstance(batch, list):
+                raise RuntimeError(f"Unexpected NHL Records API schema for {endpoint}")
+            total = int(payload.get("total", len(batch)))
+            if not batch:
+                break
+            rows.extend(batch)
+            start += len(batch)
+            if start > 30000:
+                raise RuntimeError(f"NHL Records API {endpoint} exceeded safety row limit")
+        return rows
+
+    nhl_names = []
+    nhl_source_rows = {}
+    for kind, endpoint in (
+        ("skaters", "skater-career-scoring-regular-season"),
+        ("goalies", "goalie-career-stats"),
+    ):
+        rows = nhl_records(endpoint)
+        nhl_source_rows[kind] = len(rows)
+        for row in rows:
+            franchise = row.get("franchise_id", row.get("franchiseId"))
+            if franchise not in (None, "", "null"):
+                continue
+            first = row.get("first_name") or row.get("firstName") or ""
+            last = row.get("last_name") or row.get("lastName") or ""
+            name = (str(first) + " " + str(last)).strip()
+            name = name or row.get("full_name") or row.get("player_name") or row.get("name")
+            if name:
+                nhl_names.append(name)
+    nhl_names = list(dict.fromkeys(nhl_names))
+    if len(nhl_names) < 7500:
+        raise RuntimeError(f"Official NHL career tables unexpectedly small: {len(nhl_names)} distinct names; rows={nhl_source_rows}")
+    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Records all-time career stats (skaters and goalies)")
 
     nfl_csv = fetch(NFL_URL).decode("utf-8-sig")
     nfl_rows = csv.DictReader(io.StringIO(nfl_csv))
@@ -147,7 +191,7 @@ def main():
     docs_path.write_text(docs, encoding="utf-8")
     print(json.dumps({
         "source_snapshot": current["generatedAt"],
-        "nflverse_rows": len(nfl_names), "nba_index_names": len(nba_names),
+        "nflverse_rows": len(nfl_names), "nba_index_names": len(nba_names), "nhl_records_rows": nhl_source_rows, "nhl_verified_names": len(nhl_names),
         "historical_added": {"NFL": nfl_added, "NBA": nba_added},
         "current_added": current_added, "counts": counts, "total": len(combined)
     }, indent=2))
