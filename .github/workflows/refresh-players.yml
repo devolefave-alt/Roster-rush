@@ -18,7 +18,7 @@ on:
 
 concurrency:
   group: roster-rush-player-refresh
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
