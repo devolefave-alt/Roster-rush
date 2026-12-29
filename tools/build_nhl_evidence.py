@@ -126,6 +126,11 @@ def main():
             # does not supply them.
             if first_year and not profiles[key].get("era"):
                 profiles[key]["era"] = first_year
+            elif not profiles[key].get("era") and last_year and profiles[key].get("seasons"):
+                # Career tables omit first-season for some players. Estimate it
+                # from the directory's last season and career seasons played.
+                profiles[key]["era"] = max(1917, last_year - int(profiles[key]["seasons"]) + 1)
+                profiles[key]["eraEstimated"] = True
             if first_year and last_year and not profiles[key].get("seasons"):
                 profiles[key]["seasons"] = max(1, last_year - first_year + 1)
                 profiles[key]["seasonsEstimated"] = True
@@ -239,6 +244,7 @@ def main():
             "evidence": {
                 "games": round(p["games"], 1), "seasons": p["seasons"],
                 "seasonsEstimated": bool(p.get("seasonsEstimated", False)),
+                "eraEstimated": bool(p.get("eraEstimated", False)),
                 "production": round(p["production"], 2),
                 "allStarGames": round(p.get("allstar", 0.0), 1),
                 "awards": round(p.get("awards", 0.0), 2),
