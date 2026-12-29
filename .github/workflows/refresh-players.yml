@@ -6,7 +6,7 @@ on:
     paths:
       - "tools/refresh_player_database.py"
       - "tools/build_career_evidence.py"
-      - "tools/build_nfl_evidence.py"
+      - "tools/build_career_evidence.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
