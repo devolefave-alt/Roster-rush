@@ -6,7 +6,7 @@ The target is public recognizability, not player quality. No complete free histo
 
 ## Evidence model, version 1
 
-The reproducible evidence layer combines major career awards and honors, All-Star selections, Hall of Fame induction where available, career production, and games/seasons played. MLB/NBA/NHL scores are normalized by broad 10-year career-era cohorts and the full league, then blended 65% era cohort / 35% full-league percentile. NFL scores use position-adjusted percentiles, blended 70% position-and-era cohort / 30% all-era position group. Higher scores indicate stronger documented career evidence and serve as a first-pass proxy for likely recognition.
+The reproducible evidence layer combines major career awards and honors, All-Star selections, Hall of Fame induction where available, career production, and games/seasons played. MLB/NBA/NHL scores are normalized by broad 10-year career-era cohorts and the full league, then blended 65% era cohort / 35% full-league percentile. NFL scores use position-adjusted percentiles, blended 50% position-and-era cohort / 25% all-era position group / 25% full-league percentile. Higher scores indicate stronger documented career evidence and serve as a first-pass proxy for likely recognition.
 
 For the small set of names with reviewed recognition anchors, the game score is calibrated as 75% reviewed anchor + 25% career-evidence percentile. Other matched names use the evidence percentile alone. This prevents an accomplished but less widely recognized role player from being treated as a household name solely because of awards or longevity. Anchor-calibrated scores are marked medium confidence.
 
