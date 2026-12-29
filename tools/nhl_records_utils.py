@@ -133,6 +133,10 @@ def fetch_nhl_career_profiles(minimum=7500):
 
 
 def fetch_nhl_player_register(minimum=7500):
-    """Return NHL players with at least one official regular-season or playoff appearance."""
+    """Build the NHL historical register from validated all-time career summaries."""
     profiles, source_rows = fetch_nhl_career_profiles(minimum=minimum)
-    return list(profiles.values()), source_rows
+    register = [
+        {"name": profile["name"], "playerId": profile.get("playerId", "")}
+        for profile in profiles.values()
+    ]
+    return register, source_rows
