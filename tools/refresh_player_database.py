@@ -123,7 +123,7 @@ def main():
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8")
     readme = re.sub(r"The current database contains [0-9,]+ unique name records", f"The current database contains {len(combined):,} unique name records", readme)
-    readme = re.sub(r"(`players.json` — historical player-name database ()[0-9,]+ records().)", rf"\g<1>{len(players):,} records\g<2>", readme)
+    readme = re.sub(r"(?m)^- `players.json` — historical player-name database \([0-9,]+ records\)\.$", f"- `players.json` — historical player-name database ({len(players):,} records).", readme)
     for league, count in counts.items():
         readme = re.sub(rf"(?m)^- {league}: [0-9,]+$", f"- {league}: {count:,}", readme)
     readme = update_table(readme, counts, len(combined))
@@ -142,7 +142,7 @@ def main():
         f"Unique additions after deduplication: NFL {current_added['NFL']}, NBA {current_added['NBA']}, MLB {current_added['MLB']}, NHL {current_added['NHL']}. "
         "The game loads both JSON files and deduplicates defensively."
     )
-    docs = re.sub(r"(?m)^- \\*\\*Current roster supplement.*$", roster_note, docs)
+    docs = re.sub(r"(?m)^- \*\*Current roster supplement.*$", roster_note, docs)
     docs = update_table(docs, counts, len(combined))
     docs_path.write_text(docs, encoding="utf-8")
     print(json.dumps({
