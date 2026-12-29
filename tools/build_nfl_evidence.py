@@ -196,18 +196,19 @@ def main():
         cohort = (p["era"] // 10) * 10 if p["era"] >= 1920 else 0
         era_groups[(p["position"], cohort)][key] = raw
     position_percentiles = {group: percentile(values) for group, values in position_groups.items()}
+    league_percentile = percentile(raw_values)
     scores = {}
     for key, p in profiles.items():
         pos_score = position_percentiles[p["position"]][key]
         cohort = (p["era"] // 10) * 10 if p["era"] >= 1920 else 0
         cohort_values = era_groups[(p["position"], cohort)]
         era_score = percentile(cohort_values)[key] if len(cohort_values) >= 20 else pos_score
-        score = round(0.70 * era_score + 0.30 * pos_score)
+        score = round(0.50 * era_score + 0.25 * pos_score + 0.25 * league_percentile[key])
         scores[key] = {
             "score": score,
             "confidence": "low" if p.get("registerOnly") or p["position"] in {"OL", "ST", "OTHER"} else "medium",
             "source": "pfr-career-totals-v1",
-            "calibration": "70% position-and-era percentile + 30% all-era position percentile",
+            "calibration": "50% position-and-era percentile + 25% all-era position percentile + 25% full-league percentile",
             "positionGroup": p["position"],
             "era": p["era"],
             "evidence": {
