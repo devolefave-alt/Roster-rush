@@ -1,7 +1,7 @@
 {
-  "version": 2,
-  "scale": "0-100; higher means more widely recognized and therefore a smaller obscurity bonus",
-  "methodology": "League-qualified lookup. Curated anchors are editorial estimates. Players without evidence remain provisional at 55; this is explicitly not a complete empirical popularity ranking. See RECOGNITION_METHODOLOGY.md. Duplicate-name false positives are disambiguated with explicit league overrides.",
+  "version": 3,
+  "scale": "0-100; higher means stronger career evidence and is used as a recognition proxy, not measured public awareness",
+  "methodology": "Evidence-based career proxy generated from league career stats, awards and longevity. It is not a direct survey of name recognition. See RECOGNITION_METHODOLOGY.md.",
   "defaultRecognitionScore": 55,
   "defaultConfidence": "low",
   "playerCount": 71848,
@@ -763,6 +763,5 @@
       "confidence": "medium",
       "source": "editorial-anchor"
     }
-  },
-  "unmatchedAnchors": []
+  }
 }
