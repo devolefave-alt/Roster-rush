@@ -193,7 +193,7 @@ def main():
         trophy_name = trophy_names.get(trophy_id, "")
         if not any(term in trophy_name for term in major_trophies):
             continue
-        profiles[key]["awards"] += 4.0
+        profiles[key]["awards"] += 1.0
     print("NHL award status values:", json.dumps(award_status_counts, sort_keys=True))
 
     hof_rows = fetch_records("hof/players", minimum=1)
@@ -215,7 +215,7 @@ def main():
             + math.log1p(p["games"]) * 0.45
             + math.log1p(p["seasons"]) * 0.25
             + math.log1p(p.get("allstar", 0.0)) * 1.2
-            + math.log1p(p.get("awards", 0.0)) * 1.8
+            + math.log1p(p.get("awards", 0.0) * 4.0) * 1.8
             + p.get("hof", 0) * 2.5
         )
     overall = percentile(raw_scores)
