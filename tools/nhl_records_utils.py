@@ -125,6 +125,28 @@ def collapse_player_rows(rows, kind):
         })
     return output
 
+def fetch_nhl_player_register(minimum=7500):
+    """Fetch the official NHL Records player master list for historical names."""
+    rows = fetch_rows("player")
+    output, seen = [], set()
+    for row in rows:
+        if str(row.get("is_deleted", "")).strip().casefold() in {"true", "1", "yes", "y"}:
+            continue
+        name = row_name(row).strip() or str(row.get("full_name") or "").strip()
+        key = normalize(name)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        output.append({
+            "name": name,
+            "playerId": str(row.get("id") or row.get("player_id") or ""),
+        })
+    if len(output) < minimum:
+        raise RuntimeError(
+            f"Official NHL Records player register unexpectedly small: {len(output)} names from {len(rows)} rows"
+        )
+    return output, len(rows)
+
 def fetch_nhl_career_profiles(minimum=5000):
     """Fetch all-time NHL career participants from official combined career tables."""
     profiles, source_rows = {}, {}
