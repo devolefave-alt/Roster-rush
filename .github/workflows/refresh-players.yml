@@ -37,5 +37,6 @@ jobs:
             echo "Player database is already current."
           else
             git commit -m "Refresh historical and current player database"
+            git pull --rebase origin main
             git push
           fi
