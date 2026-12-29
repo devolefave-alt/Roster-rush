@@ -75,6 +75,28 @@ def main():
         raise RuntimeError(f"NFL career-stat schema missing columns: {sorted(missing)}")
 
     profiles = {}
+    # Add the broader PFR-derived player register as a longevity-only fallback
+    # for historical players whose detailed career-stat row is absent.
+    register_url = "https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_list.csv"
+    register_request = urllib.request.Request(register_url, headers=HEADERS)
+    with urllib.request.urlopen(register_request, timeout=180) as response:
+        register_rows = list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig", errors="replace"))))
+    if len(register_rows) < 20000:
+        raise RuntimeError(f"NFL historical player register unexpectedly small: {len(register_rows)}")
+    for row in register_rows:
+        name = (row.get("name") or "").strip()
+        key = norm(name)
+        if not key:
+            continue
+        begin, end = number(row, "career_begin"), number(row, "career_end")
+        position = group_position(row.get("position"))
+        seasons = max(0, int(end - begin + 1)) if begin and end and end >= begin else 0
+        profiles[key] = {
+            "name": name, "position": position, "era": int(begin or 0),
+            "games": 0.0, "seasons": seasons, "production": 0.0,
+            "registerOnly": True,
+        }
+
     for row in rows:
         name = (row.get("name") or "").strip()
         key = norm(name)
@@ -132,10 +154,14 @@ def main():
         p = profiles.setdefault(key, {
             "name": name, "position": position, "era": int(begin or 0),
             "games": 0.0, "seasons": 0, "production": 0.0,
+            "registerOnly": False,
         })
+        p["name"] = name
+        p["position"] = position
         p["games"] = max(p["games"], games)
         p["seasons"] = max(p["seasons"], seasons)
         p["production"] = max(p["production"], production)
+        p["registerOnly"] = False
         if not p["era"] or (begin and begin < p["era"]):
             p["era"] = int(begin or 0)
 
@@ -159,7 +185,7 @@ def main():
         score = round(0.70 * era_score + 0.30 * pos_score)
         scores[key] = {
             "score": score,
-            "confidence": "medium" if p["position"] not in {"OL", "ST", "OTHER"} else "low",
+            "confidence": "low" if p.get("registerOnly") or p["position"] in {"OL", "ST", "OTHER"} else "medium",
             "source": "pfr-career-totals-v1",
             "calibration": "70% position-and-era percentile + 30% all-era position percentile",
             "positionGroup": p["position"],
@@ -198,6 +224,7 @@ def main():
         "longevity percentiles blended within broad 10-year career-start cohorts"
     )
     evidence.setdefault("sources", {})["nfl_career_stats"] = SOURCE
+    evidence["sources"]["nfl_player_register"] = register_url
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
     recognition_path = ROOT / "recognition.json"
