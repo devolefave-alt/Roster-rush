@@ -1,39 +1,38 @@
-Roster Rush — Sports Name Challenge
-The sports name game
-ROSTER RUSH
-Five letters. Big sports knowledge. One shot at glory.
-Choose your challenge
-Pick a mode, name style and leagues. Your scores are saved on this device.
-Game mode
-ClassicSudden deathMarathon
-Match letter against
-FirstLastEither
-Difficulty
-EasyMediumHardExpert
-Leagues
-NFLNBA
-MLBNHL
-423 player entries45 sec per letterLocal leaderboard
-START GAME
-PLAY DAILY CHALLENGELEADERBOARD
-Scoring: 100–200 points for a valid answer. Rarer initials in your selected player pool earn more. Classic is five rounds, Sudden Death ends on a miss or timeout, and Marathon continues until you miss or time out.
-Private-friends build: scores and player names are stored in this browser only. Online shared leaderboards and live multiplayer need a hosted database and room service; this build includes a local party mode and a clean path to add those services later.
-ROUND 1
-SCORE 0
-Your letter
-A
-0:45
-SUBMIT
-One answer per letter. No repeats.
-PASSEND GAME
-Final score
-0
-Save score as
-SAVE SCORE
-BACK TO HOME
-Local leaderboard
-Back
-All modesClassicSudden deathMarathon
-This leaderboard is saved in this browser only. It is not shared with friends on other devices yet.
-CLEAR LOCAL SCORES
-ROSTER RUSH · Private prototype ·  curated player entries · No account required
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Roster Rush — Sports Name Challenge</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#14213a;--line:#304463;--text:#f4f7ff;--muted:#a8b5ce;--lime:#a8f477;--red:#ff777e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#254166,#0a1020 60%);font:16px/1.45 system-ui,sans-serif;color:var(--text)}main{width:min(760px,calc(100% - 28px));margin:30px auto}.panel{background:#14213af2;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 70px #0005}.hidden{display:none}h1{font-size:clamp(3rem,12vw,5rem);line-height:1;margin:8px 0;letter-spacing:-.07em}.brand,.muted{color:var(--muted)}.brand{color:var(--lime);font-weight:900;letter-spacing:.2em;font-size:.75rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}.label{display:block;color:var(--muted);font-size:.75rem;font-weight:900;letter-spacing:.1em;margin-bottom:7px}.choices{display:flex;gap:6px;flex-wrap:wrap}button,select,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#0b162a;color:var(--text);font-weight:800}button.active,.primary{background:var(--lime);color:#13210e;border-color:var(--lime)}.primary{width:100%;padding:14px}.checks label{display:inline-block;margin:4px 9px 4px 0}.checks input{accent-color:var(--lime)}.letter{font-size:8rem;line-height:1;color:var(--lime);font-weight:1000;text-align:center;margin:18px}.center{text-align:center}.answer{display:flex;gap:8px}.answer input{flex:1;min-width:0;padding:13px;border:1px solid var(--line);border-radius:10px;background:#091426;color:white}.feedback{min-height:48px;color:var(--muted);padding:12px 0}.good{color:var(--lime)}.bad{color:var(--red)}.row{display:flex;justify-content:space-between;gap:10px}.spacer{height:15px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}@media(max-width:560px){.grid{grid-template-columns:1fr}.answer{flex-direction:column}.panel{padding:18px}}
+</style></head><body><main>
+<header class="center"><div class="brand">THE SPORTS NAME GAME</div><h1>ROSTER RUSH</h1><p class="muted">Five letters. Big sports knowledge. One shot at glory.</p></header>
+<section id="home" class="panel"><h2>Choose your challenge</h2><p class="muted">Name an athlete whose first or last name matches the letter.</p>
+<div class="grid"><div><span class="label">GAME MODE</span><div class="choices" id="modes"><button class="active" data-v="classic">Classic</button><button data-v="sudden">Sudden death</button><button data-v="marathon">Marathon</button></div></div>
+<div><span class="label">MATCH LETTER AGAINST</span><div class="choices" id="names"><button class="active" data-v="first">First</button><button data-v="last">Last</button><button data-v="either">Either</button></div></div>
+<div><span class="label">DIFFICULTY</span><div class="choices" id="difficulty"><button data-v="easy">Easy</button><button class="active" data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div></div>
+<div><span class="label">LEAGUES</span><div class="checks"><label><input type="checkbox" value="NFL" checked> NFL</label><label><input type="checkbox" value="NBA" checked> NBA</label><label><input type="checkbox" value="MLB" checked> MLB</label><label><input type="checkbox" value="NHL" checked> NHL</label></div></div></div>
+<p class="muted" id="pool">Loading player database…</p><button class="primary" id="start">START GAME</button><div class="spacer"></div><button id="daily">PLAY DAILY CHALLENGE</button> <button id="boardBtn">LEADERBOARD</button><p class="muted">Scores are saved locally in this browser. Share your score with friends; leaderboards do not sync between devices.</p></section>
+<section id="game" class="panel hidden"><div class="row"><b id="round">ROUND 1 OF 5</b><b>SCORE <span id="score">0</span></b></div><div class="center muted" id="desc"></div><div class="letter" id="letter">A</div><div class="center"><b id="timer">0:45</b></div><form class="answer" id="form"><input id="entry" placeholder="Enter athlete full name…" autocomplete="off"><button class="primary">SUBMIT</button></form><div class="feedback" id="feedback">One answer per letter. No repeats.</div><button id="pass">PASS</button> <button id="end">END GAME</button></section>
+<section id="result" class="panel hidden center"><div class="brand">FINAL SCORE</div><div class="letter" id="final">0</div><p id="message"></p><input id="player" placeholder="Your name" maxlength="20"><div class="spacer"></div><button class="primary" id="save">SAVE SCORE</button><div class="spacer"></div><button id="homeBtn">BACK TO HOME</button></section>
+<section id="board" class="panel hidden"><h2>Local leaderboard</h2><div id="scores"></div><div class="spacer"></div><button id="back">BACK</button></section>
+</main><script>
+let PLAYERS=[],mode="classic",nameMode="first",difficulty="medium",leagues=["NFL","NBA","MLB","NHL"],rounds=[],idx=0,score=0,used=new Set(),seconds=45,clock=null,daily=false;
+const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+fetch("./players.json").then(r=>{if(!r.ok)throw Error("Could not load players.json");return r.json()}).then(p=>{PLAYERS=p;$("pool").textContent=p.length+" curated player entries · 45 seconds per letter · local leaderboard";}).catch(e=>{$("pool").textContent="Player database failed to load. Make sure players.json is published beside index.html.";});
+function choose(id,cb){$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));cb(b.dataset.v)});}
+choose("modes",v=>mode=v);choose("names",v=>nameMode=v);choose("difficulty",v=>difficulty=v);
+function selected(){return [...document.querySelectorAll(".checks input:checked")].map(x=>x.value)}
+function initials(n){let p=n.trim().split(/\s+/);return {first:p[0][0].toUpperCase(),last:p[p.length-1].replace(/[^a-z]/ig,"")[0].toUpperCase()}}
+function match(p,L){let a=initials(p.name);return nameMode==="first"?a.first===L:nameMode==="last"?a.last===L:a.first===L||a.last===L}
+function pool(L){return PLAYERS.filter(p=>leagues.includes(p.league)&&match(p,L))}
+function letters(count){let a="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(L=>pool(L).length>1);for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,count)}
+function begin(isDaily=false){if(!PLAYERS.length)return alert("Player database is still loading.");daily=isDaily;if(daily){mode="classic";nameMode="either";difficulty="medium";leagues=["NFL","NBA","MLB","NHL"]}else leagues=selected();if(!leagues.length)return alert("Choose at least one league.");let n=mode==="marathon"?26:5,ls=letters(n);if(ls.length<5)return alert("Choose more leagues for a larger player pool.");rounds=ls.map(letter=>({letter}));idx=0;score=0;used.clear();$("home").classList.add("hidden");$("result").classList.add("hidden");$("board").classList.add("hidden");$("game").classList.remove("hidden");show()}
+function show(){clearInterval(clock);if(idx>=rounds.length){finish();return}seconds=45;$("round").textContent=(mode==="marathon"?"MARATHON":"ROUND "+(idx+1)+" OF 5")+(daily?" · DAILY":"");$("score").textContent=score;$("letter").textContent=rounds[idx].letter;$("desc").textContent=nameMode+" name · "+leagues.join(" / ")+" · "+difficulty;$("entry").value="";$("entry").disabled=false;$("feedback").className="feedback";$("feedback").textContent="One answer per letter. No repeats.";$("timer").textContent="0:45";$("entry").focus();clock=setInterval(()=>{seconds--;$("timer").textContent="0:"+String(seconds).padStart(2,"0");if(seconds<=0)resolve(null,"Time expired")},1000)}
+function points(L){let n=pool(L).length,base=Math.max(100,Math.min(200,Math.round(210-n*1.45)));return Math.max(100,Math.min(200,base+({easy:-15,medium:0,hard:10,expert:20}[difficulty])))}
+function resolve(p,why){clearInterval(clock);$("entry").disabled=true;if(p){let pts=points(rounds[idx].letter);score+=pts;used.add(norm(p.name));$("feedback").className="feedback good";$("feedback").textContent="Correct — "+p.name+" ("+p.league+") · +"+pts}else{$("feedback").className="feedback bad";$("feedback").textContent=why} $("score").textContent=score;setTimeout(()=>{if(mode==="sudden"&&!p){finish();return}idx++;if(mode==="marathon"&&idx>=rounds.length)rounds.push(...letters(26).map(letter=>({letter})));show()},900)}
+$("form").onsubmit=e=>{e.preventDefault();let v=norm($("entry").value.trim());if(!v)return;let p=PLAYERS.find(x=>norm(x.name)===v&&leagues.includes(x.league));if(!p){$("feedback").textContent="Not found in player database. Check spelling.";return}if(used.has(v)){$("feedback").textContent="Already used. Try another athlete.";return}if(!match(p,rounds[idx].letter)){if(mode==="sudden")resolve(null,"Missed — sudden death.");else $("feedback").textContent=p.name+" does not match "+rounds[idx].letter+".";return}resolve(p,"Correct")};
+$("pass").onclick=()=>resolve(null,"Passed — no points.");$("end").onclick=finish;
+function finish(){clearInterval(clock);$("game").classList.add("hidden");$("result").classList.remove("hidden");$("final").textContent=score;$("message").textContent="Nice run. Can you beat your score?";$("save").disabled=false}
+function getScores(){try{return JSON.parse(localStorage.getItem("rosterRushScores")||"[]")}catch{return[]}}
+$("save").onclick=()=>{let a=getScores();a.push({name:$("player").value.trim()||"Player",score,mode,date:new Date().toLocaleDateString()});a.sort((x,y)=>y.score-x.score);localStorage.setItem("rosterRushScores",JSON.stringify(a.slice(0,100)));$("save").disabled=true;$("save").textContent="SAVED"};
+function showBoard(){let a=getScores();$("scores").innerHTML=a.length?"<table><tr><th>#</th><th>Player</th><th>Mode</th><th>Score</th></tr>"+a.slice(0,30).map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+x.name.replace(/[&<>"]/g,"")+"</td><td>"+x.mode+"</td><td>"+x.score+"</td></tr>").join("")+"</table>":"<p class='muted'>No scores yet.</p>";$("home").classList.add("hidden");$("board").classList.remove("hidden")}
+$("start").onclick=()=>begin(false);$("daily").onclick=()=>begin(true);$("boardBtn").onclick=showBoard;$("back").onclick=()=>$("board").classList.add("hidden")||$("home").classList.remove("hidden");$("homeBtn").onclick=()=>$("result").classList.add("hidden")||$("home").classList.remove("hidden");
+</script></body></html>
