@@ -26,7 +26,7 @@ URLS={
  "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
  "nhl_stats":"https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary (all-era regular-season aggregates, 1917-2026)",
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
- "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/tag/stats_player (annual regular-plus-postseason stats, 1999 onward)",
+ "nfl_stats":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_stats.csv (all-era Pro Football Reference-derived career totals)",
  "nfl_draft":"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv (PFR career honors and value, drafted players 1980 onward)",
 
 }
@@ -217,25 +217,23 @@ for r in draft_rows:
     q["hof"]=max(q.get("hof",0),1 if hof else 0)
     q["awards"]=q.get("awards",0)+num(r,"allpro")*6+num(r,"probowls")*1.5
     q["production"]+=num(r,"w_av","av")
-nfl_rows=[]
-for season in range(1999,2027):
-    url=f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_regpost_{season}.csv"
-    req=urllib.request.Request(url,headers=HEADERS)
-    try:
-        with urllib.request.urlopen(req,timeout=120) as response:
-            nfl_rows.extend(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
-    except urllib.error.HTTPError as exc:
-        if exc.code != 404: raise
-if len(nfl_rows)<10000:
-    raise RuntimeError(f"nflverse regular+postseason data unexpectedly small: {len(nfl_rows)} rows")
-for r in nfl_rows:
-    name=r.get("player_display_name") or r.get("display_name") or r.get("player_name") or r.get("player")
-    k=norm(name)
-    if not k: continue
-    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
-    q["games"]+=num(r,"games","games_played","gp")
-    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
-    q["production"]+=sum(num(r,f)*w for f,w in weights.items())
+# PFR-derived career totals provide all-era NFL production in one source.
+pfr_stats_url="https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_stats.csv"
+req=urllib.request.Request(pfr_stats_url,headers=HEADERS)
+with urllib.request.urlopen(req,timeout=180) as response:
+    pfr_stats=list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+if len(pfr_stats)<20000:
+    raise RuntimeError(f"NFL historical career stats unexpectedly small: {len(pfr_stats)}")
+for r in pfr_stats:
+    name=r.get("name");k=norm(name)
+    if not k:continue
+    begin=num(r,"career_begin");end=num(r,"career_end")
+    q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    q["games"]+=num(r,"games_reg")+num(r,"games_post")
+    if begin and end:q["seasons"]=max(q["seasons"],int(end-begin+1))
+    weights={"pass_yds":.002,"pass_td":.8,"rush_yds":.006,"rush_td":1.0,"rec_yds":.006,"rec_td":1.0,"rec":.04,"def_int":1.0,"sacks":1.0,"tackles_combined":.04,"punt_ret_yds":.003,"kick_ret_yds":.003}
+    for stat,weight in weights.items():
+        q["production"]+=weight*(num(r,stat+"_reg")+num(r,stat+"_post"))
 for k,q in nfl.items():
     p=profile("NFL",k,q["name"],q["era"],"high" if q["seasons"] else "medium")
     ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(max(0.0,q["production"]));ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
