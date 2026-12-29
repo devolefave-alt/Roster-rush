@@ -263,9 +263,18 @@ def main():
     evidence_players.update(matched)
     evidence["players"] = evidence_players
     coverage = evidence.setdefault("coverage", {})
+    directory_only_count = sum(
+        1 for value in matched.values()
+        if value.get("source") == "nhl-player-directory-provisional-v1"
+    )
+    career_evidence_count = len(matched) - directory_only_count
     coverage["NHL"] = {
-        "matched": len(matched), "players": len(nhl_master),
-        "percent": round(100.0 * len(matched) / max(1, len(nhl_master)), 2),
+        "matched": career_evidence_count,
+        "directory_only": directory_only_count,
+        "listed": len(matched),
+        "players": len(nhl_master),
+        "percent": round(100.0 * career_evidence_count / max(1, len(nhl_master)), 2),
+        "directory_percent": round(100.0 * len(matched) / max(1, len(nhl_master)), 2),
     }
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
@@ -311,7 +320,17 @@ def main():
     recognition["version"] = 4
     recognition["playerCount"] = len(master)
     recognition["scoredPlayerCount"] = len(recognition_players)
-    recognition["coveragePercent"] = round(100.0 * len(recognition_players) / max(1, len(master)), 2)
+    recognition["provisionalPlayerCount"] = sum(
+        1 for value in recognition_players.values()
+        if value.get("source") in ("nhl-player-directory-provisional-v1", "provisional-default")
+    )
+    recognition["evidenceBackedPlayerCount"] = len(recognition_players) - recognition["provisionalPlayerCount"]
+    recognition["coveragePercent"] = round(
+        100.0 * recognition["evidenceBackedPlayerCount"] / max(1, len(master)), 2
+    )
+    recognition["provisionalCoveragePercent"] = round(
+        100.0 * recognition["provisionalPlayerCount"] / max(1, len(master)), 2
+    )
     recognition_path.write_text(json.dumps(recognition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(json.dumps({
