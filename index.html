@@ -16,7 +16,7 @@
 </main><script>
 let PLAYERS=[],mode="classic",nameMode="first",difficulty="medium",leagues=["NFL","NBA","MLB","NHL"],rounds=[],idx=0,score=0,used=new Set(),seconds=45,clock=null,daily=false;
 const $=id=>document.getElementById(id),norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-fetch("./players.json").then(r=>{if(!r.ok)throw Error("Could not load players.json");return r.json()}).then(p=>{PLAYERS=p;$("pool").textContent=p.length+" curated player entries · 45 seconds per letter · local leaderboard";}).catch(e=>{$("pool").textContent="Player database failed to load. Make sure players.json is published beside index.html.";});
+fetch("./players.json").then(r=>{if(!r.ok)throw Error("Could not load players.json");return r.json()}).then(p=>{PLAYERS=p;$("pool").textContent=p.length+" players in the database · 45 seconds per letter · local leaderboard";}).catch(e=>{$("pool").textContent="Player database failed to load. Make sure players.json is published beside index.html.";});
 function choose(id,cb){$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));cb(b.dataset.v)});}
 choose("modes",v=>mode=v);choose("names",v=>nameMode=v);choose("difficulty",v=>difficulty=v);
 function selected(){return [...document.querySelectorAll(".checks input:checked")].map(x=>x.value)}
