@@ -75,7 +75,7 @@ def mp(pid):
     if not person: return None
     k=norm((person.get("nameFirst","")+" "+person.get("nameLast","")).strip())
     if not k:return None
-    era=int(num(person,"debut") or 0)
+    era=int((person.get("debut") or "")[:4]) if (person.get("debut") or "")[:4].isdigit() else 0
     q=mlb.setdefault(k,{"name":(person.get("nameFirst","")+" "+person.get("nameLast","")).strip(),"era":era,"gp":0,"bat":defaultdict(float),"pit":defaultdict(float),"awards":0,"allstar":0,"hof":0})
     return q
 for r in safe_rows("mlb_batting",100000):
