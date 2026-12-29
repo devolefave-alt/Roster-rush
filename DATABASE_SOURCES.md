@@ -24,8 +24,8 @@ This is a broad multi-source database, but it is **not certified exhaustive for 
 
 | League | Players |
 |---|---:|
-| NFL | 2870 |
-| NBA | 717 |
-| MLB | 20894 |
-| NHL | 20267 |
-| **Total** | **44748** |
+| NFL | 25,522 |
+| NBA | 5,165 |
+| MLB | 20,894 |
+| NHL | 20,267 |
+| **Total** | **71,848** |

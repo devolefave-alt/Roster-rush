@@ -21,7 +21,7 @@ This is a static site and can be hosted on a free static-site plan. The publishe
 - Local leaderboard stored in the current browser.
 
 ## Database
-The current database contains 44,748 unique name records across the four leagues:
+The current database contains 71,848 unique name records across the four leagues:
 - NFL: 2,870
 - NBA: 717
 - MLB: 20,894
