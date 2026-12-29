@@ -151,7 +151,7 @@ def nhl_season_rows(kind):
     all_rows=[]
     for start_year in range(1917,2027):
         season_id=f"{start_year}{start_year+1}"
-        exp=f"gameTypeId=2 and seasonId>={season_id} and seasonId<={season_id}"
+        exp=f"seasonId>={season_id} and seasonId<={season_id} and gameTypeId=2"
         params=urllib.parse.urlencode({
             "isAggregate":"false","isGame":"false","start":"0",
             "limit":"-1","cayenneExp":exp
