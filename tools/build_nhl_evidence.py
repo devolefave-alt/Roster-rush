@@ -9,6 +9,7 @@ import json, math, re, unicodedata, urllib.request, urllib.parse
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from nhl_records_utils import fetch_nhl_career_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://records.nhl.com/site/api"
@@ -82,51 +83,15 @@ def row_name(row):
     return (str(first) + " " + str(last)).strip() or row.get("full_name") or row.get("player_name") or row.get("name") or ""
 
 def main():
-    profiles, source_rows, player_id_to_key = {}, {}, {}
-    for kind, endpoint in (
-        ("skater", "skater-career-scoring-regular-plus-playoffs"),
-        ("goalie", "goalie_career_stats_incl_playoffs"),
-    ):
-        rows = fetch_records(endpoint, minimum=500)
-        source_rows[kind] = len(rows)
-        for row in rows:
-            franchise = row.get("franchise_id", row.get("franchiseId"))
-            # Keep only the all-franchise career row, not per-team splits.
-            if franchise not in (None, "", "null"):
-                continue
-            name = row_name(row).strip()
-            key = norm(name)
-            if not key:
-                continue
-            first_season = int(number(row, "first_season_for_game_type", "firstSeasonForGameType"))
-            last_season = int(number(row, "last_season_for_game_type", "lastSeasonForGameType"))
-            era = first_season // 10000 if first_season else 0
-            span = max(0, last_season // 10000 - first_season // 10000 + 1) if first_season and last_season else 0
-            p = profiles.setdefault(key, {
-                "name": name, "era": era, "games": 0.0, "seasons": 0,
-                "production": 0.0, "positionGroup": kind,
-                "allstar": 0.0, "awards": 0.0, "hof": 0,
-            })
-            player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
-            if player_id:
-                player_id_to_key[player_id] = key
-            p["games"] = max(p["games"], number(row, "games_played", "gamesPlayed"))
-            p["seasons"] = max(p["seasons"], span, int(number(row, "seasons_played", "seasonsPlayed")))
-            if not p["era"] or (era and era < p["era"]):
-                p["era"] = era
-            if kind == "skater":
-                raw = (
-                    math.log1p(number(row, "points"))
-                    + math.log1p(number(row, "goals")) * 0.35
-                    + math.log1p(number(row, "assists")) * 0.25
-                )
-            else:
-                raw = (
-                    math.log1p(number(row, "wins")) * 0.9
-                    + math.log1p(number(row, "shutouts")) * 1.2
-                    + math.log1p(number(row, "saves")) * 0.03
-                )
-            p["production"] = max(p["production"], raw)
+    raw_profiles, source_rows = fetch_nhl_career_profiles()
+    profiles, player_id_to_key = {}, {}
+    for key, source_profile in raw_profiles.items():
+        profile = dict(source_profile)
+        profile.update({"allstar": 0.0, "awards": 0.0, "hof": 0})
+        profiles[key] = profile
+        player_id = nhl_player_id(profile.get("playerId"))
+        if player_id:
+            player_id_to_key[player_id] = key
 
     # Add independent All-Star, major-trophy, and Hockey Hall of Fame signals.
     for endpoint in ("all-star-skater-career-stats", "all-star-goaltender-career-stats"):
