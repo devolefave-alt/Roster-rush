@@ -123,11 +123,26 @@ def main():
     readme_path = ROOT / "README.md"
     readme = readme_path.read_text(encoding="utf-8")
     readme = re.sub(r"The current database contains [0-9,]+ unique name records", f"The current database contains {len(combined):,} unique name records", readme)
+    readme = re.sub(r"(`players.json` — historical player-name database ()[0-9,]+ records().)", rf"\g<1>{len(players):,} records\g<2>", readme)
+    for league, count in counts.items():
+        readme = re.sub(rf"(?m)^- {league}: [0-9,]+$", f"- {league}: {count:,}", readme)
     readme = update_table(readme, counts, len(combined))
     readme_path.write_text(readme, encoding="utf-8")
 
     docs_path = ROOT / "DATABASE_SOURCES.md"
     docs = docs_path.read_text(encoding="utf-8")
+    docs = re.sub(r"(?m)^Last assembled: .*?$", f"Last assembled: {current['generatedAt'][:10]}", docs)
+    roster_note = (
+        f"- **Current roster supplement — ESPN-reported snapshot dated {current['generatedAt'][:10]}.** "
+        "`current_players.json` contains names missing from the historical register after normalization, drawn from all 124 current NBA, NFL, MLB, and NHL franchise roster feeds in the public "
+        "[LAST LEGEND active-roster snapshot](https://github.com/AlexRosen23/LASTLEGEND/blob/gh-pages/data/active_rosters_v24.json). "
+        f"The source snapshot lists NBA {current['leagues']['NBA']['playerCount']}, NFL {current['leagues']['NFL']['playerCount']}, "
+        f"MLB {current['leagues']['MLB']['playerCount']}, and NHL {current['leagues']['NHL']['playerCount']} distinct rostered players. "
+        "It includes players ESPN lists on team rosters, including injured/inactive designations; it is not independent official league verification. "
+        f"Unique additions after deduplication: NFL {current_added['NFL']}, NBA {current_added['NBA']}, MLB {current_added['MLB']}, NHL {current_added['NHL']}. "
+        "The game loads both JSON files and deduplicates defensively."
+    )
+    docs = re.sub(r"(?m)^- \\*\\*Current roster supplement.*$", roster_note, docs)
     docs = update_table(docs, counts, len(combined))
     docs_path.write_text(docs, encoding="utf-8")
     print(json.dumps({
