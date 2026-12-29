@@ -228,7 +228,12 @@ for name,score in anchors.items():
 old=json.loads((ROOT/"recognition.json").read_text(encoding="utf-8"))
 out={}
 for key,rec in matched.items():
-    out[key]={"score":rec["score"],"confidence":rec["confidence"],"source":"career-evidence-v1"}
+    # The reviewed anchors are the only direct name-recognition calibration
+    # labels currently available. Keep the career evidence transparent, but
+    # weight those human calibration labels heavily where they exist.
+    anchor=anchor_map.get(key)
+    calibrated=round(.25*rec["score"]+.75*anchor) if anchor is not None else rec["score"]
+    out[key]={"score":calibrated,"confidence":"medium" if anchor is not None else rec["confidence"],"source":"career-evidence-v1","calibration":"75% reviewed recognition anchor + 25% career evidence" if anchor is not None else "career evidence percentile"}
 for key,score in old.get("players",{}).items():
     if key not in out:out[key]=score
 recognition={"version":3,"scale":"0-100; higher means stronger career evidence and is used as a recognition proxy, not measured public awareness","methodology":"Evidence-based career proxy generated from league career stats, awards and longevity. It is not a direct survey of name recognition. See RECOGNITION_METHODOLOGY.md.","defaultRecognitionScore":55,"defaultConfidence":"low","playerCount":len(master),"scoredPlayerCount":len(out),"coveragePercent":round(100*len(out)/max(1,len(master)),2),"players":out}
