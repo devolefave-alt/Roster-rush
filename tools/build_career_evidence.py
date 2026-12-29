@@ -266,6 +266,34 @@ for r in pfr_stats:
     weights={"pass_yds":.002,"pass_td":.8,"rush_yds":.006,"rush_td":1.0,"rec_yds":.006,"rec_td":1.0,"rec":.04,"def_int":1.0,"sacks":1.0,"tackles_combined":.04,"punt_ret_yds":.003,"kick_ret_yds":.003}
     for stat,weight in weights.items():
         q["production"]+=weight*(num(r,stat+"_reg")+num(r,stat+"_post"))
+# Add nflverse's season-level feed for modern active players and names that
+# are absent from the all-era PFR career table. Do not double-count modern
+# production for players already covered by PFR career totals.
+pfr_stats_keys={norm(r.get("name")) for r in pfr_stats if norm(r.get("name"))}
+nflverse_seasons=defaultdict(set)
+nfl_rows=[]
+for season in range(1999,2027):
+    url=f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_regpost_{season}.csv"
+    req=urllib.request.Request(url,headers=HEADERS)
+    try:
+        with urllib.request.urlopen(req,timeout=120) as response:
+            nfl_rows.extend(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404: raise
+if len(nfl_rows)<10000:
+    raise RuntimeError(f"nflverse regular+postseason data unexpectedly small: {len(nfl_rows)} rows")
+for r in nfl_rows:
+    name=r.get("player_display_name") or r.get("display_name") or r.get("player_name") or r.get("player")
+    k=norm(name)
+    if not k or k in pfr_stats_keys: continue
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    q["games"]+=num(r,"games","games_played","gp")
+    season=int(num(r,"season") or 0)
+    if season:nflverse_seasons[k].add(season)
+    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
+    q["production"]+=sum(num(r,field)*weight for field,weight in weights.items())
+for k,seasons in nflverse_seasons.items():
+    nfl[k]["seasons"]=max(nfl[k]["seasons"],len(seasons))
 for k,q in nfl.items():
     p=profile("NFL",k,q["name"],q["era"],"high" if q["seasons"] else "medium")
     ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(max(0.0,q["production"]));ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
