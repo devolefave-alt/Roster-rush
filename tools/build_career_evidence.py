@@ -165,6 +165,7 @@ def nhl_records(endpoint,minimum=500):
     if len(rows)<minimum: raise RuntimeError(f"NHL Records {endpoint} unexpectedly small: {len(rows)}")
     return rows
 nhl={}
+nhl_id_to_key={}
 nhl_rows_total={}
 for kind,endpoint in (("skater","skater-career-scoring-regular-season"),("goalie","goalie-career-stats")):
     rows=nhl_records(endpoint)
@@ -185,6 +186,8 @@ for kind,endpoint in (("skater","skater-career-scoring-regular-season"),("goalie
         era=first_season//10000 if first_season else 0
         span=max(0,(last_season//10000)-(first_season//10000)+1) if last_season and first_season else 0
         q=nhl.setdefault(k,{"name":name,"era":era,"gp":0,"production":0.0,"goalie":False,"seasons":0})
+        player_id=str(r.get("player_id") or r.get("playerId") or "")
+        if player_id: nhl_id_to_key[player_id]=k
         q["gp"]=max(q["gp"],num(r,"games_played","gamesPlayed"))
         q["seasons"]=max(q["seasons"],span,int(num(r,"seasons_played","seasonsPlayed") or 0))
         if not q["era"] or (era and era<q["era"]): q["era"]=era
@@ -205,12 +208,14 @@ for endpoint in ("all-star-skater-career-stats","all-star-goaltender-career-stat
     rows=nhl_records(endpoint,minimum=50)
     for r in rows:
         name=r.get("full_name") or ((str(r.get("first_name") or "")+" "+str(r.get("last_name") or "")).strip())
-        k=norm(name)
+        player_id=str(r.get("player_id") or r.get("playerId") or "")
+        k=nhl_id_to_key.get(player_id) or norm(name)
         if k in nhl:
             nhl[k]["allstar"]=nhl[k].get("allstar",0)+max(1,num(r,"games_played"))
 hof_rows=nhl_records("hof/players",minimum=1)
 for r in hof_rows:
-    k=norm(r.get("misc_full_name"))
+    player_id=str(r.get("player_id") or r.get("playerId") or "")
+    k=nhl_id_to_key.get(player_id) or norm(r.get("misc_full_name"))
     if k in nhl: nhl[k]["hof"]=1
 for k,q in nhl.items():
     p=profiles.get("NHL:"+k)
