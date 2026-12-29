@@ -6,7 +6,7 @@ recognition, not a public-awareness survey. Missing source coverage stays
 provisional. All downloads are public and require no API key.
 """
 from __future__ import annotations
-import csv, io, json, math, re, unicodedata, urllib.request
+import csv, io, json, math, re, unicodedata, urllib.request, urllib.error
 from collections import defaultdict
 from pathlib import Path
 
@@ -133,8 +133,21 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: public season-level skater dataset. It begins in 1990; earlier names remain unscored.
-nhl_rows=safe_rows("nhl_stats",10000)
+# NHL: public season-level skater files. The all-seasons path in this repository
+# currently resolves to a current-season export, so explicitly fetch the annual
+# files from 1990 onward; the repository documents a 2004-05 source gap.
+nhl_rows=[]
+for start in range(1990,2027):
+    season=f"{start}-{start+1}"
+    url=f"https://raw.githubusercontent.com/Data-Dunkers/data/main/NHL/player/nhl_player_stats_{season}.csv"
+    try:
+        req=urllib.request.Request(url,headers=HEADERS)
+        with urllib.request.urlopen(req,timeout=90) as response: raw=response.read()
+        nhl_rows.extend(csv.DictReader(io.StringIO(raw.decode("utf-8-sig",errors="replace"))))
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404: raise
+if len(nhl_rows)<10000:
+    raise RuntimeError(f"NHL season files unexpectedly small: {len(nhl_rows)} rows")
 nhl={}
 for r in nhl_rows:
     k=norm(r.get("Name"))
