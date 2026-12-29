@@ -84,11 +84,11 @@ def update_table(text: str, counts: dict[str, int], total: int) -> str:
 def main():
     players_path = ROOT / "players.json"
     current_path = ROOT / "current_players.json"
-    # Rebuild NHL from official NHL Records career tables rather than
-    # preserving the old third-party register, which included many names
-    # without a verified NHL game appearance.
+    # Preserve the broad historical NHL name register so the game does not
+    # lose legacy/prospect names; add official NHL career-table names as a
+    # verified supplement and use those official tables for evidence scoring.
     existing = json.loads(players_path.read_text(encoding="utf-8"))
-    players, seen = unique_records([item for item in existing if str(item.get("league", "")).upper() != "NHL"])
+    players, seen = unique_records(existing)
 
     def nhl_records(endpoint):
         rows, start, total = [], 0, None
