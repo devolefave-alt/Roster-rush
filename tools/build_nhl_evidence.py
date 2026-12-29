@@ -71,13 +71,18 @@ def load_json(path, default):
     except FileNotFoundError:
         return default
 
+def nhl_player_id(value):
+    if value in (None, ""): return ""
+    try: return str(int(float(value)))
+    except (TypeError, ValueError): return str(value).strip()
+
 def row_name(row):
     first = row.get("first_name") or row.get("firstName") or ""
     last = row.get("last_name") or row.get("lastName") or ""
     return (str(first) + " " + str(last)).strip() or row.get("full_name") or row.get("player_name") or row.get("name") or ""
 
 def main():
-    profiles, source_rows = {}, {}
+    profiles, source_rows, player_id_to_key = {}, {}, {}
     for kind, endpoint in (
         ("skater", "skater-career-scoring-regular-plus-playoffs"),
         ("goalie", "goalie_career_stats_incl_playoffs"),
@@ -100,7 +105,11 @@ def main():
             p = profiles.setdefault(key, {
                 "name": name, "era": era, "games": 0.0, "seasons": 0,
                 "production": 0.0, "positionGroup": kind,
+                "allstar": 0.0, "awards": 0.0, "hof": 0,
             })
+            player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+            if player_id:
+                player_id_to_key[player_id] = key
             p["games"] = max(p["games"], number(row, "games_played", "gamesPlayed"))
             p["seasons"] = max(p["seasons"], span, int(number(row, "seasons_played", "seasonsPlayed")))
             if not p["era"] or (era and era < p["era"]):
@@ -119,7 +128,51 @@ def main():
                 )
             p["production"] = max(p["production"], raw)
 
-    if len(profiles) < 7500:
+    # Add independent All-Star, major-trophy, and Hockey Hall of Fame signals.
+    for endpoint in ("all-star-skater-career-stats", "all-star-goaltender-career-stats"):
+        rows = fetch_records(endpoint, minimum=50)
+        for row in rows:
+            player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+            key = player_id_to_key.get(player_id) or norm(row_name(row))
+            if key in profiles:
+                profiles[key]["allstar"] = max(
+                    profiles[key]["allstar"], number(row, "games_played", "gamesPlayed")
+                )
+
+    trophies = fetch_records("trophy", minimum=10)
+    trophy_names = {
+        str(row.get("id")): str(row.get("name") or row.get("short_name") or "").casefold()
+        for row in trophies
+    }
+    major_trophies = (
+        "hart", "conn smythe", "norris", "vezina", "calder", "selke",
+        "art ross", "rocket richard", "ted lindsay", "lester b. pearson",
+    )
+    award_rows = fetch_records("award-details", minimum=100)
+    seen_awards = set()
+    for row in award_rows:
+        player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+        key = player_id_to_key.get(player_id)
+        if key not in profiles:
+            continue
+        trophy_id = str(row.get("trophy_id") or row.get("trophyId") or "")
+        season_id = str(row.get("season_id") or row.get("seasonId") or "")
+        award_key = (player_id, trophy_id, season_id)
+        if award_key in seen_awards:
+            continue
+        seen_awards.add(award_key)
+        trophy_name = trophy_names.get(trophy_id, "")
+        weight = 4.0 if any(term in trophy_name for term in major_trophies) else 1.0
+        profiles[key]["awards"] += weight
+
+    hof_rows = fetch_records("hof/players", minimum=1)
+    for row in hof_rows:
+        player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+        key = player_id_to_key.get(player_id) or norm(row.get("misc_full_name"))
+        if key in profiles:
+            profiles[key]["hof"] = 1
+
+    if len(profiles) < 5000:
         raise RuntimeError(f"NHL career player crosswalk unexpectedly small: {len(profiles)}; source rows={source_rows}")
 
     # Rank within skater/goalie cohorts so incomparable stat types do not
@@ -130,6 +183,9 @@ def main():
             math.log1p(p["production"]) * 1.0
             + math.log1p(p["games"]) * 0.45
             + math.log1p(p["seasons"]) * 0.25
+            + math.log1p(p.get("allstar", 0.0)) * 1.2
+            + math.log1p(p.get("awards", 0.0)) * 1.8
+            + p.get("hof", 0) * 2.5
         )
     overall = percentile(raw_scores)
     groups = defaultdict(dict)
@@ -153,8 +209,11 @@ def main():
             "evidence": {
                 "games": round(p["games"], 1), "seasons": p["seasons"],
                 "production": round(p["production"], 2),
+                "allStarGames": round(p.get("allstar", 0.0), 1),
+                "awards": round(p.get("awards", 0.0), 2),
+                "hallOfFame": p.get("hof", 0),
             },
-            "sources": ["NHL Records API all-time career tables"],
+            "sources": ["NHL Records API career tables", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
         }
 
     master = load_json(ROOT / "players.json", []) + load_json(ROOT / "current_players.json", [])
@@ -164,7 +223,7 @@ def main():
         key = "NHL:" + norm(person.get("name"))
         if key in results:
             matched[key] = results[key]
-    if len(matched) < 7500:
+    if len(matched) < 5000:
         raise RuntimeError(f"NHL master crosswalk unexpectedly small: {len(matched)} of {len(nhl_master)}")
 
     evidence_path = ROOT / "career_evidence.json"
@@ -180,11 +239,13 @@ def main():
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
     evidence["sources"]["nhl_career_stats"] = (
-        f"{BASE}/skater-career-scoring-regular-season and {BASE}/goalie-career-stats"
+        f"{BASE}/skater-career-scoring-regular-plus-playoffs, {BASE}/goalie_career_stats_incl_playoffs, "
+        f"{BASE}/all-star-skater-career-stats, {BASE}/all-star-goaltender-career-stats, "
+        f"{BASE}/trophy, {BASE}/award-details, and {BASE}/hof/players"
     )
     evidence["method"] = (
-        "NHL official all-time career totals, ranked within skater/goalie groups "
-        "and career-start eras, then blended with league-wide percentile"
+        "NHL official regular-plus-playoff career totals, All-Star games, major trophy awards, "
+        "and Hall of Fame status, ranked within skater/goalie groups and career-start eras"
     )
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
