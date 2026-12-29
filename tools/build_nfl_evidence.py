@@ -204,7 +204,7 @@ def main():
     recognition = load_json(recognition_path, {"version": 3, "players": {}, "defaultRecognitionScore": 55})
     recognition_players = recognition.setdefault("players", {})
     anchors_data = load_json(ROOT / "recognition_anchors.json", {"players": {}})
-    anchors = anchors_data.get("players", {})
+    anchors = {norm(name): score for name, score in anchors_data.get("players", {}).items()}
     for key, record in matched.items():
         name_key = key.split(":", 1)[1]
         # Keep reviewed manual calibration anchors where available, but do not
