@@ -132,7 +132,42 @@ def fetch_nhl_career_profiles(minimum=7500):
     return by_name, source_rows
 
 
-def fetch_nhl_player_register(minimum=7500):
-    profiles, source_rows = fetch_nhl_career_profiles(minimum=minimum)
-    register = [{"name": p["name"], "playerId": p.get("playerId", "")} for p in profiles.values()]
-    return register, source_rows
+def fetch_nhl_player_register(minimum=15000):
+    """Fetch the NHL's public player-ID directory, including historical and active IDs."""
+    url = "https://search.d3.nhle.com/api/v1/search/player?culture=en-us&limit=50000&q=*"
+    request = urllib.request.Request(url, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        rows = payload.get("data", payload.get("players", [])) if isinstance(payload, dict) else payload
+        if not isinstance(rows, list):
+            raise RuntimeError("NHL player directory returned an unexpected schema")
+        output, seen = [], set()
+        def text_value(value):
+            if isinstance(value, dict):
+                return str(value.get("default") or next(iter(value.values()), "")).strip()
+            return str(value or "").strip()
+        for row in rows:
+            name = text_value(row.get("name") or row.get("fullName") or row.get("playerName"))
+            if not name:
+                name = " ".join((text_value(row.get("firstName")), text_value(row.get("lastName")))).strip()
+            key = normalize(name)
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            output.append({
+                "name": name,
+                "playerId": str(row.get("playerId") or row.get("id") or ""),
+                "positionGroup": text_value(row.get("positionCode") or row.get("position")),
+                "active": bool(row.get("active") or row.get("isActive")),
+            })
+        if len(output) >= minimum:
+            return output, len(rows)
+        raise RuntimeError(f"only {len(output)} unique NHL names from {len(rows)} rows")
+    except Exception as exc:
+        # Conservative fallback to players with official career-stat records.
+        profiles, source_rows = fetch_nhl_career_profiles(minimum=5000)
+        register = [{"name": p["name"], "playerId": p.get("playerId", "")} for p in profiles.values()]
+        if len(register) < 5000:
+            raise RuntimeError(f"NHL public player directory failed ({exc}); Records fallback incomplete")
+        return register, {"directory_fallback": str(exc), **source_rows}
