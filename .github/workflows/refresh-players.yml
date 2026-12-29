@@ -45,12 +45,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git reset --mixed origin/main
-          git add players.json current_players.json recognition.json career_evidence.json README.md DATABASE_SOURCES.md
-          if git diff --cached --quiet; then
-            echo "Player database is already current."
-          else
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add players.json current_players.json recognition.json career_evidence.json README.md DATABASE_SOURCES.md
+            if git diff --cached --quiet; then
+              echo "Player database is already current."
+              exit 0
+            fi
             git commit -m "Refresh historical and current player database"
-            git push origin HEAD:main
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Concurrent main update detected; retrying commit (attempt $attempt/5)."
+          done
+          echo "Could not publish refreshed data after five attempts."
+          exit 1
