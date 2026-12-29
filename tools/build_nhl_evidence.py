@@ -104,21 +104,31 @@ def main():
         if not key:
             continue
         player_id = nhl_player_id(item.get("playerId"))
+        first_digits = re.sub(r"[^0-9]", "", str(item.get("firstSeasonId") or ""))
+        last_digits = re.sub(r"[^0-9]", "", str(item.get("lastSeasonId") or ""))
+        first_year = int(first_digits[:4]) if len(first_digits) >= 4 else 0
+        last_year = int(last_digits[:4]) if len(last_digits) >= 4 else 0
         if key not in profiles:
-            first_digits = re.sub(r"[^0-9]", "", str(item.get("firstSeasonId") or ""))
-            last_digits = re.sub(r"[^0-9]", "", str(item.get("lastSeasonId") or ""))
-            first_year = int(first_digits[:4]) if len(first_digits) >= 4 else 0
-            last_year = int(last_digits[:4]) if len(last_digits) >= 4 else 0
-            era = first_year
-            seasons = max(1, last_year - first_year + 1) if first_year and last_year else 1
             position = str(item.get("positionGroup") or "").upper()
             group = "goalie" if position == "G" else "skater"
             profiles[key] = {
-                "name": name, "playerId": player_id, "era": era,
-                "games": 0.0, "seasons": seasons, "production": 0.0,
-                "positionGroup": group, "allstar": 0.0, "awards": 0.0,
-                "hof": 0, "directoryOnly": True,
+                "name": name, "playerId": player_id, "era": first_year,
+                "games": 0.0,
+                "seasons": max(1, last_year - first_year + 1) if first_year and last_year else 1,
+                "production": 0.0, "positionGroup": group,
+                "allstar": 0.0, "awards": 0.0, "hof": 0,
+                "directoryOnly": True, "seasonsEstimated": True,
             }
+        else:
+            # The career tables provide games and production but omit reliable
+            # first-season fields for some players. Use the NHL player directory
+            # for era cohorts, and only estimate seasons when the career table
+            # does not supply them.
+            if first_year and not profiles[key].get("era"):
+                profiles[key]["era"] = first_year
+            if first_year and last_year and not profiles[key].get("seasons"):
+                profiles[key]["seasons"] = max(1, last_year - first_year + 1)
+                profiles[key]["seasonsEstimated"] = True
         if player_id:
             player_id_to_key[player_id] = key
     source_rows["player_directory_rows"] = directory_source_rows.get("directory_rows", 0)
@@ -226,6 +236,7 @@ def main():
             "positionGroup": p["positionGroup"], "era": p["era"],
             "evidence": {
                 "games": round(p["games"], 1), "seasons": p["seasons"],
+                "seasonsEstimated": bool(p.get("seasonsEstimated", False)),
                 "production": round(p["production"], 2),
                 "allStarGames": round(p.get("allstar", 0.0), 1),
                 "awards": round(p.get("awards", 0.0), 2),
