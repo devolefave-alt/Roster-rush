@@ -9,6 +9,7 @@ on:
       - "tools/build_nfl_evidence.py"
       - "tools/build_nhl_evidence.py"
       - "tools/nhl_records_utils.py"
+      - "tools/nhl_records_utils.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
