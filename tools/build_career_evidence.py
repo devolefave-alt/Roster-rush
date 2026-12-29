@@ -160,7 +160,7 @@ for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"medium")
     ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=math.log1p(q["pts"])*1.0+math.log1p(q["g"])*.35+math.log1p(q["a"])*.25;ev["seasons"]=len(q["seasons"])
 # NFL: nflverse post-1999 player-season summary. Field aliases are intentionally tolerant.
-nfl_rows=safe_rows("nfl_stats",1000)
+nfl_rows=safe_rows("nfl_stats",300)
 nfl={}
 for r in nfl_rows:
     name=r.get("player_name") or r.get("display_name") or r.get("player")
