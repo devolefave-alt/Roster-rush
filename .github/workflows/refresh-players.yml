@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "tools/refresh_player_database.py"
+      - "tools/build_career_evidence.py"
       - "tools/build_nfl_evidence.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
@@ -32,7 +33,9 @@ jobs:
           python-version: "3.12"
       - name: Rebuild historical and current player names
         run: python tools/refresh_player_database.py
-      - name: Build NFL career evidence and recognition proxy
+      - name: Build cross-league career evidence (MLB, NBA, NHL)
+        run: python tools/build_career_evidence.py
+      - name: Build position-adjusted NFL career evidence
         run: python tools/build_nfl_evidence.py
       - name: Commit refreshed data
         run: |
