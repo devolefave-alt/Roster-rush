@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Free NHL public player directory and official NHL Records career tables."""
+"""Free NHL public player directory and NHL Records career-evidence helpers."""
 from __future__ import annotations
 import json, math, re, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict
 
 RECORDS_BASE = "https://records.nhl.com/site/api"
 SEARCH_URL = "https://search.d3.nhle.com/api/v1/search/player"
-HEADERS = {"User-Agent": "RosterRushEvidenceIndex/2.6 (public research project)"}
+HEADERS = {"User-Agent": "RosterRushEvidenceIndex/2.7 (public research project)"}
 
 def normalize(value):
     value = unicodedata.normalize("NFKD", str(value or "").casefold())
@@ -26,7 +26,9 @@ def number(row, *keys):
 def row_name(row):
     first = row.get("first_name") or row.get("firstName") or ""
     last = row.get("last_name") or row.get("lastName") or ""
-    return (str(first) + " " + str(last)).strip() or row.get("full_name") or row.get("player_name") or row.get("name") or ""
+    return (str(first) + " " + str(last)).strip() or str(
+        row.get("full_name") or row.get("fullName") or row.get("player_name") or row.get("name") or ""
+    )
 
 def fetch_records(endpoint):
     rows, start, total = [], 0, None
@@ -37,18 +39,18 @@ def fetch_records(endpoint):
             with urllib.request.urlopen(request, timeout=120) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            detail = exc.read().decode("utf-8", errors="replace")[:700]
             raise RuntimeError(f"NHL Records API {endpoint} HTTP {exc.code}: {detail}") from exc
         batch = payload.get("data", [])
         if not isinstance(batch, list):
-            raise RuntimeError(f"Invalid NHL Records response for {endpoint}")
+            raise RuntimeError(f"Invalid NHL Records API payload for {endpoint}")
         total = int(payload.get("total", len(batch)))
         if not batch:
             break
         rows.extend(batch)
         start += len(batch)
         if start > 30000:
-            raise RuntimeError(f"NHL Records endpoint {endpoint} exceeded safety limit")
+            raise RuntimeError(f"NHL Records endpoint {endpoint} exceeded safety row limit")
     return rows
 
 def collapse_player_rows(rows, kind):
@@ -66,48 +68,47 @@ def collapse_player_rows(rows, kind):
     )
     output = []
     for player_rows in groups.values():
-        aggregate_rows = [
+        all_franchise = [
             row for row in player_rows
             if row.get("franchise_id", row.get("franchiseId")) in (None, "", "null", 0, "0")
         ]
-        if aggregate_rows:
-            merged = max(aggregate_rows, key=lambda row: number(row, "games_played", "gamesPlayed"))
+        if all_franchise:
+            merged = max(all_franchise, key=lambda row: number(row, "games_played", "gamesPlayed"))
         else:
             merged = dict(player_rows[0])
-            for field in numeric_fields:
-                values = [number(row, field) for row in player_rows]
-                if any(field in row for row in player_rows):
-                    merged[field] = sum(values)
-            first = [number(row, "first_season_for_game_type", "firstSeasonForGameType") for row in player_rows]
-            last = [number(row, "last_season_for_game_type", "lastSeasonForGameType") for row in player_rows]
-            first = [v for v in first if v > 0]
-            last = [v for v in last if v > 0]
-            if first: merged["first_season_for_game_type"] = min(first)
-            if last: merged["last_season_for_game_type"] = max(last)
-        name = row_name(merged).strip() or row_name(player_rows[0]).strip()
-        if not name:
-            continue
-        first_season = int(number(merged, "first_season_for_game_type", "firstSeasonForGameType"))
-        last_season = int(number(merged, "last_season_for_game_type", "lastSeasonForGameType"))
-        era = first_season // 10000 if first_season else 0
+            seen_franchises = set()
+            for row in player_rows:
+                franchise = row.get("franchise_id", row.get("franchiseId"))
+                franchise_key = str(franchise or row.get("team_id") or row.get("teamId") or "")
+                if franchise_key in seen_franchises:
+                    continue
+                seen_franchises.add(franchise_key)
+                for field in numeric_fields:
+                    if field in row:
+                        merged[field] = number(merged, field) + number(row, field)
+        name = row_name(merged).strip()
+        first = merged.get("first_season_for_game_type") or merged.get("firstSeasonForGameType") or 0
+        last = merged.get("last_season_for_game_type") or merged.get("lastSeasonForGameType") or 0
+        try:
+            era = int(str(first)[:4])
+        except (TypeError, ValueError):
+            era = 0
         seasons = int(number(merged, "seasons_played", "seasonsPlayed"))
-        if not seasons and first_season and last_season:
-            seasons = max(0, last_season // 10000 - first_season // 10000 + 1)
-        games = number(merged, "games_played", "gamesPlayed")
-        if kind == "skater":
-            production = math.log1p(number(merged, "points")) + math.log1p(number(merged, "goals")) * .35 + math.log1p(number(merged, "assists")) * .25
-        else:
-            production = math.log1p(number(merged, "wins")) * .9 + math.log1p(number(merged, "shutouts")) * 1.2 + math.log1p(number(merged, "saves")) * .03
-        player_id = merged.get("player_id") or merged.get("playerId") or player_rows[0].get("player_id") or player_rows[0].get("playerId") or ""
+        if not seasons and first and last:
+            try:
+                seasons = max(0, int(str(last)[:4]) - era + 1)
+            except (TypeError, ValueError):
+                seasons = 0
         output.append({
-            "name": name, "playerId": str(player_id), "era": era,
-            "games": games, "seasons": seasons, "production": production,
-            "positionGroup": kind,
+            "name": name, "playerId": str(merged.get("player_id") or merged.get("playerId") or ""),
+            "era": era, "games": number(merged, "games_played", "gamesPlayed"),
+            "seasons": seasons, "positionGroup": kind,
+            "rawStats": {field: number(merged, field) for field in numeric_fields},
         })
     return output
 
 def fetch_nhl_career_profiles(minimum=5000):
-    """Fetch career participants from free NHL Records skater and goalie career tables."""
+    """Official NHL Records career tables: skaters and goalies, regular season plus playoffs."""
     profiles, source_rows = {}, {}
     for kind, endpoint in (
         ("skater", "skater-career-scoring-regular-plus-playoffs"),
@@ -116,21 +117,28 @@ def fetch_nhl_career_profiles(minimum=5000):
         rows = fetch_records(endpoint)
         source_rows[kind] = len(rows)
         for profile in collapse_player_rows(rows, kind):
+            stats = profile.pop("rawStats", {})
+            if kind == "skater":
+                profile["production"] = (
+                    math.log1p(stats.get("points", 0.0))
+                    + math.log1p(stats.get("goals", 0.0)) * 0.35
+                    + math.log1p(stats.get("assists", 0.0)) * 0.25
+                )
+            else:
+                profile["production"] = (
+                    math.log1p(stats.get("wins", 0.0)) * 0.9
+                    + math.log1p(stats.get("shutouts", 0.0)) * 1.2
+                    + math.log1p(stats.get("saves", 0.0)) * 0.03
+                )
             key = normalize(profile["name"])
-            if not key:
-                continue
-            existing = profiles.get(key)
-            if existing is None or profile["games"] > existing["games"]:
+            if key and (key not in profiles or profile["games"] > profiles[key]["games"]):
                 profiles[key] = profile
     if len(profiles) < minimum:
-        raise RuntimeError(
-            f"Official NHL Records career tables unexpectedly small: "
-            f"{len(profiles)} distinct players; rows={source_rows}"
-        )
+        raise RuntimeError(f"Official NHL career tables unexpectedly small: {len(profiles)} players; rows={source_rows}")
     return profiles, source_rows
 
 def fetch_nhl_player_register(minimum=7500):
-    """Fetch NHL public player IDs; retain profiles with a recorded NHL season."""
+    """NHL public player-ID directory filtered to players with a recorded last NHL season."""
     params = urllib.parse.urlencode({"culture": "en-us", "limit": "50000", "q": "*"})
     request = urllib.request.Request(f"{SEARCH_URL}?{params}", headers=HEADERS)
     try:
@@ -155,15 +163,11 @@ def fetch_nhl_player_register(minimum=7500):
             continue
         seen.add(key)
         output.append({
-            "name": name,
-            "playerId": str(row.get("playerId") or row.get("id") or ""),
+            "name": name, "playerId": str(row.get("playerId") or row.get("id") or ""),
             "positionGroup": str(row.get("positionCode") or row.get("position") or ""),
             "firstSeasonId": str(row.get("firstSeasonId") or row.get("first_season_id") or ""),
             "lastSeasonId": str(last_season),
         })
     if len(output) < minimum:
-        raise RuntimeError(
-            f"NHL public player directory returned only {len(output)} players with NHL game history "
-            f"from {len(rows)} total player IDs; expected at least {minimum}"
-        )
+        raise RuntimeError(f"NHL public player directory returned only {len(output)} players with NHL game history")
     return output, {"directory_rows": len(rows), "played_nhl": len(output)}
