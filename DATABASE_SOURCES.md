@@ -14,7 +14,7 @@ Last assembled: 2026-12-28
 - **NBA — all-time player index plus legacy names.** The refreshed register uses Bradley Analytics' A–Z index, which states coverage of 5,194 NBA players from 1946–47 through 2026–27. It is a secondary statistical index, not an official league register. Source: https://www.bradley-analytics.com/players
 
 
-- **Current roster supplement — ESPN-reported snapshot dated 2026-12-28.** `current_players.json` contains names missing from the historical register after normalization, drawn from all 124 current NBA, NFL, MLB, and NHL franchise roster feeds in the public [LAST LEGEND active-roster snapshot](https://github.com/AlexRosen23/LASTLEGEND/blob/gh-pages/data/active_rosters_v24.json). The source snapshot lists NBA 529, NFL 2615, MLB 1201, and NHL 876 distinct rostered players. It includes players ESPN lists on team rosters, including injured/inactive designations; it is not independent official league verification. Unique additions after deduplication: NFL 99, NBA 2, MLB 311, NHL 306. The game loads both JSON files and deduplicates defensively.
+- **Current roster supplement — ESPN-reported snapshot dated 2026-12-28.** `current_players.json` contains names missing from the historical register after normalization, drawn from all 124 current NBA, NFL, MLB, and NHL franchise roster feeds in the public [LAST LEGEND active-roster snapshot](https://github.com/AlexRosen23/LASTLEGEND/blob/gh-pages/data/active_rosters_v24.json). The source snapshot lists NBA 529, NFL 2615, MLB 1201, and NHL 876 distinct rostered players. It includes players ESPN lists on team rosters, including injured/inactive designations; it is not independent official league verification. Unique additions after deduplication: NFL 99, NBA 2, MLB 311, NHL 240. The game loads both JSON files and deduplicates defensively.
 
 
 ## Coverage caveat
@@ -28,5 +28,5 @@ This is a broad multi-source database, but it is **not certified exhaustive for 
 | NFL | 25,522 |
 | NBA | 5,165 |
 | MLB | 20,894 |
-| NHL | 20,267 |
-| **Total** | **71,848** |
+| NHL | 5,598 |
+| **Total** | **57,179** |
