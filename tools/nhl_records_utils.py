@@ -24,25 +24,30 @@ def number(row, *keys):
     return 0.0
 
 def fetch_stats_rows(endpoint, game_type, kind):
+    """Fetch the all-time aggregate with NHL's current canonical request shape."""
     base_params = {
-        "isAggregate": "false",
+        "isAggregate": "true",
         "isGame": "false",
         "factCayenneExp": "gamesPlayed>=1",
+        "sort": "playerId",
+        "dir": "ASC",
         "cayenneExp": (
-            f"gameTypeId={game_type} and seasonId<={LAST_SEASON} "
-            f"and seasonId>={FIRST_SEASON}"
+            f"seasonId<={LAST_SEASON} and seasonId>={FIRST_SEASON} "
+            f"and gameTypeId={game_type}"
         ),
     }
-    def request_page(start, limit):
+    rows, start, total = [], 0, None
+    limit = 100
+    while total is None or start < total:
         params = dict(base_params)
-        params.update({"start": start, "limit": limit})
+        params.update({"start": str(start), "limit": str(limit)})
         url = f"{BASE}/{endpoint}?{urllib.parse.urlencode(params)}"
         request = urllib.request.Request(url, headers=HEADERS)
         try:
-            with urllib.request.urlopen(request, timeout=240) as response:
+            with urllib.request.urlopen(request, timeout=180) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:700]
+            detail = exc.read().decode("utf-8", errors="replace")[:800]
             raise RuntimeError(
                 f"NHL Stats REST {endpoint} gameTypeId={game_type} "
                 f"HTTP {exc.code}: {detail}; URL={url}"
@@ -50,20 +55,18 @@ def fetch_stats_rows(endpoint, game_type, kind):
         batch = payload.get("data", [])
         if not isinstance(batch, list):
             raise RuntimeError(f"Invalid NHL Stats REST payload for {kind} gameTypeId={game_type}")
-        return batch, int(payload.get("total", len(batch)))
-
-    rows, total = request_page(0, -1)
-    if len(rows) < total:
-        rows, start = [], 0
-        while start < total:
-            batch, reported_total = request_page(start, 100)
-            if not batch:
-                break
-            rows.extend(batch)
-            start += len(batch)
-            total = max(total, reported_total)
-            if start > 250000:
-                raise RuntimeError(f"NHL Stats REST {endpoint} exceeded safety row limit")
+        total = int(payload.get("total", len(batch)))
+        if total >= 10000:
+            raise RuntimeError(
+                f"NHL Stats REST aggregate reached the 10,000-row cap for {kind} gameTypeId={game_type}; "
+                "split the season range before using this result"
+            )
+        if not batch:
+            break
+        rows.extend(batch)
+        start += len(batch)
+        if start > 10000:
+            raise RuntimeError(f"NHL Stats REST {endpoint} exceeded safety row limit")
     if not rows or len(rows) < total:
         raise RuntimeError(
             f"NHL Stats REST incomplete for {kind} gameTypeId={game_type}: "
@@ -89,22 +92,24 @@ def fetch_nhl_career_profiles(minimum=7500):
                     continue
                 profile = profiles.setdefault(key, {
                     "name": name, "playerId": player_id, "era": 0,
-                    "games": 0.0, "seasons": set(), "production": 0.0,
+                    "games": 0.0, "seasons": 0, "production": 0.0,
                     "positionGroup": kind, "_stats": {},
                 })
                 profile["games"] += number(row, "gamesPlayed", "games_played")
                 for field in stat_fields:
                     profile["_stats"][field] = profile["_stats"].get(field, 0.0) + number(row, field)
-                season_id = int(number(row, "seasonId", "season_id"))
-                if season_id:
-                    season_year = season_id // 10000
+                first_season = int(number(row, "firstSeasonForGameType", "first_season_for_game_type"))
+                if first_season:
+                    season_year = first_season // 10000
                     if not profile["era"] or season_year < profile["era"]:
                         profile["era"] = season_year
-                    profile["seasons"].add(season_id)
+                profile["seasons"] = max(
+                    profile["seasons"],
+                    int(number(row, "seasonsPlayed", "seasons_played")),
+                )
     by_name = {}
     for profile in profiles.values():
         stats = profile.pop("_stats", {})
-        profile["seasons"] = len(profile["seasons"])
         if profile["positionGroup"] == "skater":
             profile["production"] = (
                 math.log1p(stats.get("points", 0.0))
@@ -122,10 +127,11 @@ def fetch_nhl_career_profiles(minimum=7500):
             by_name[key] = profile
     if len(by_name) < minimum:
         raise RuntimeError(
-            f"NHL season-level career crosswalk unexpectedly small: "
+            f"NHL all-time career crosswalk unexpectedly small: "
             f"{len(by_name)} distinct players; rows={source_rows}"
         )
     return by_name, source_rows
+
 
 def fetch_nhl_player_register(minimum=7500):
     profiles, source_rows = fetch_nhl_career_profiles(minimum=minimum)
