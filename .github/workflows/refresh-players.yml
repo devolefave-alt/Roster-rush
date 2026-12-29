@@ -6,7 +6,9 @@ on:
     paths:
       - "tools/refresh_player_database.py"
       - "tools/build_career_evidence.py"
-      - "tools/build_career_evidence.py"
+      - "tools/build_nfl_evidence.py"
+      - "tools/build_nhl_evidence.py"
+      - "tools/refresh_player_database.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
@@ -33,10 +35,12 @@ jobs:
           python-version: "3.12"
       - name: Rebuild historical and current player names
         run: python tools/refresh_player_database.py
-      - name: Build cross-league career evidence (MLB, NBA, NHL)
+      - name: Build cross-league career evidence (MLB and NBA)
         run: python tools/build_career_evidence.py
       - name: Build position-adjusted NFL career evidence
         run: python tools/build_nfl_evidence.py
+      - name: Build official NHL career evidence
+        run: python tools/build_nhl_evidence.py
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
