@@ -213,7 +213,7 @@ for endpoint in ("all-star-skater-career-stats","all-star-goaltender-career-stat
     rows=nhl_records(endpoint,minimum=50)
     for r in rows:
         name=r.get("full_name") or ((str(r.get("first_name") or "")+" "+str(r.get("last_name") or "")).strip())
-        player_id=str(r.get("player_id") or r.get("playerId") or "")
+        player_id=nhl_player_id(r.get("player_id") or r.get("playerId"))
         k=nhl_id_to_key.get(player_id) or norm(name)
         if k in nhl:
             nhl[k]["allstar"]=nhl[k].get("allstar",0)+max(1,num(r,"games_played"))
@@ -224,7 +224,7 @@ trophy_names={str(r.get("id")):(r.get("name") or r.get("short_name") or "").case
 award_rows=nhl_records("award-details",minimum=100)
 major_trophies=("hart","conn smythe","norris","vezina","calder","selke","art ross","rocket richard","ted lindsay","lester b. pearson")
 for r in award_rows:
-    player_id=str(r.get("player_id") or r.get("playerId") or "")
+    player_id=nhl_player_id(r.get("player_id") or r.get("playerId"))
     k=nhl_id_to_key.get(player_id)
     if k in nhl:
         trophy=trophy_names.get(str(r.get("trophy_id") or r.get("trophyId") or ""),"")
@@ -232,7 +232,7 @@ for r in award_rows:
         nhl[k]["awards"]=nhl[k].get("awards",0)+weight
 hof_rows=nhl_records("hof/players",minimum=1)
 for r in hof_rows:
-    player_id=str(r.get("player_id") or r.get("playerId") or "")
+    player_id=nhl_player_id(r.get("player_id") or r.get("playerId"))
     k=nhl_id_to_key.get(player_id) or norm(r.get("misc_full_name"))
     if k in nhl: nhl[k]["hof"]=1
 for k,q in nhl.items():
