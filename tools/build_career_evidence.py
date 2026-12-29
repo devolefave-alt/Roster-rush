@@ -151,6 +151,10 @@ def fetch_json(url):
     except urllib.error.HTTPError as exc:
         detail=exc.read().decode("utf-8",errors="replace")[:500]
         raise RuntimeError(f"NHL Records API {exc.code} for {url}: {detail}") from exc
+def nhl_player_id(value):
+    if value in (None,""): return ""
+    try: return str(int(float(value)))
+    except (TypeError,ValueError): return str(value).strip()
 def nhl_records(endpoint,minimum=500):
     rows=[];start_at=0;page_size=1000;total=None
     while total is None or start_at<total:
@@ -187,7 +191,7 @@ for kind,endpoint in (("skater","skater-career-scoring-regular-season"),("goalie
         era=first_season//10000 if first_season else 0
         span=max(0,(last_season//10000)-(first_season//10000)+1) if last_season and first_season else 0
         q=nhl.setdefault(k,{"name":name,"era":era,"gp":0,"production":0.0,"goalie":False,"seasons":0})
-        player_id=str(r.get("player_id") or r.get("playerId") or "")
+        player_id=nhl_player_id(r.get("player_id") or r.get("playerId"))
         if player_id: nhl_id_to_key[player_id]=k
         q["gp"]=max(q["gp"],num(r,"games_played","gamesPlayed"))
         q["seasons"]=max(q["seasons"],span,int(num(r,"seasons_played","seasonsPlayed") or 0))
