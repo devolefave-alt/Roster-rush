@@ -18,6 +18,7 @@ This is a static site and can be hosted on a free static-site plan. The publishe
 - First-name, last-name, and either-name matching.
 - NFL, NBA, MLB, and NHL filters.
 - Easy, Medium, Hard, and Expert scoring modifiers.
+- Rarity-based scoring: less-common surnames and first names earn bonus points, measured against the full combined player database across all four leagues.
 - Local leaderboard stored in the current browser.
 
 ## Database
@@ -37,4 +38,4 @@ Each JSON record has `name`, `league`, and `era`. Names are deduplicated within 
 - The database is not a licensed or authoritative live sports feed. Review names, spelling, rights, and league coverage before commercial publication.
 
 ## Scoring note
-Rarity is an estimate based on the number of eligible matching players in the selected local pool. It is not based on real player answer rates.
+Each correct answer earns a letter-pool base score (affected by difficulty) plus a name-rarity bonus. Rarity is estimated from how often the athlete’s first and last name components occur across the full combined player database: surname rarity is weighted more heavily, and uncommon first names add a smaller bonus. This is a reproducible database-based proxy, not real-world player recognition or answer-rate data. Rarity counts include all four leagues, regardless of the leagues selected for a round.
