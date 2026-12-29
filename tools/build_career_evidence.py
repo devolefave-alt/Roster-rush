@@ -25,7 +25,7 @@ URLS={
  "nba_awards":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Award%20Shares.csv",
  "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
  "nhl_stats":"https://raw.githubusercontent.com/Data-Dunkers/data/main/NHL/player/nhl_player_stats_all.csv",
- "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_post_1999.csv",
+
 }
 def fetch_csv(key):
     req=urllib.request.Request(URLS[key],headers=HEADERS)
@@ -160,10 +160,17 @@ for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"medium")
     ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=math.log1p(q["pts"])*1.0+math.log1p(q["g"])*.35+math.log1p(q["a"])*.25;ev["seasons"]=len(q["seasons"])
 # NFL: nflverse post-1999 player-season summary. Field aliases are intentionally tolerant.
-nfl_rows=safe_rows("nfl_stats",300)
+nfl_rows=[]
+for season in range(1999,2027):
+    url=f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_regpost_{season}.csv"
+    req=urllib.request.Request(url,headers=HEADERS)
+    with urllib.request.urlopen(req,timeout=120) as response:
+        nfl_rows.extend(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+if len(nfl_rows)<10000:
+    raise RuntimeError(f"nflverse regular+postseason player-season data unexpectedly small: {len(nfl_rows)} rows")
 nfl={}
 for r in nfl_rows:
-    name=r.get("player_name") or r.get("display_name") or r.get("player")
+    name=r.get("player_name") or r.get("player_display_name") or r.get("display_name") or r.get("player")
     k=norm(name)
     if not k:continue
     q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":set()})
