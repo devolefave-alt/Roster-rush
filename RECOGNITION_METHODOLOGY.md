@@ -1,30 +1,22 @@
-# Player Recognition Index (PRI) methodology
+# Player Recognition Index (PRI) and career evidence
 
-## What the score means
-PRI is intended to estimate how readily a broad sports audience recognizes an athlete, not how good the athlete was. Higher scores mean greater recognition and a smaller game obscurity bonus. It is not a career-value ranking.
+## Important distinction
+The target is public recognizability, not player quality. No complete free historical public-awareness survey exists for all 71,848 names. The current model is therefore a **career-evidence proxy**, not a direct measure of how many casual fans know a name. It should not be marketed as a definitive popularity score.
 
-## Intended evidence model
-The target model combines public awareness (25%), career accomplishments (25%), statistical prominence (20%), historical significance (15%), and career visibility (15%). Public awareness should use independently measured recognition or comparable search/media signals normalized by sport and era. Accomplishments include major awards, All-Star/All-Pro selections, championships, and Hall of Fame status. Statistical prominence should be relative to position, era, and league peers.
+## Evidence model, version 1
+The reproducible evidence layer combines major career awards and honors, All-Star selections, Hall of Fame induction where available, career production, and games/seasons played. Scores are normalized by broad 10-year career-era cohorts and the full league, then blended 65% era cohort / 35% full-league percentile. Higher scores indicate stronger documented career evidence and serve as a first-pass proxy for likely recognition.
 
-## Current implementation and limitation
-The master player files contain names, league, and limited era labels, not standardized player-season statistics or public-awareness measurements. It would be misleading to manufacture a precise all-player ranking from those fields alone.
-- recognition_anchors.json contains editorial reference points.
-- tools/build_recognition_index.py maps anchors to league-qualified normalized player keys.
-- recognition.json is generated and reports actual anchor coverage.
-- Every other database entry remains playable with a neutral score of 55 and low confidence.
-- The game displays whether a score is an editorial anchor or provisional.
-- Identical names in different leagues have separate keys. If an anchor occurs in multiple leagues, confidence is marked low.
+## Sources and coverage
+- **MLB:** Lahman/SABR tables (People, AwardsPlayers, AllstarFull, HallOfFame, Batting, Pitching), joined by Lahman playerID. Broad historical coverage. https://sabr.org/lahman-database/ and https://github.com/cbwinslow/lahman-database-csv
+- **NBA:** Basketball-Reference-derived public CSVs for player totals, All-Star selections, end-of-season teams, award shares, and career info. Community mirror, not an official NBA release. https://github.com/sumitrodatta/bball-reference-datasets. Newer NBA data is also documented by hoopR: https://github.com/sportsdataverse/hoopR-nba-stats-data
+- **NHL:** Data-Dunkers player-season aggregate derived from the NHL skater summary endpoint. Published all-seasons file begins in 1990; pre-1990 players and goalies are not comprehensively covered by this source. https://github.com/Data-Dunkers/data/tree/main/NHL/player and https://api.nhle.com/stats/rest/en/skater/summary
+- **NFL:** nflverse post-1999 player summary statistics. Useful for recent career production but not complete pre-1999 career evidence or a full award/HOF history in this first pass. https://github.com/nflverse/nflverse-data/releases/tag/stats_player and https://github.com/nflverse/nflverse-data/releases/tag/players
 
-## Calibration and next data requirements
-To produce a genuine full-population ranking, add structured career data keyed by stable player IDs: awards, All-Star/All-Pro selections, Hall of Fame status, seasons/games, position-adjusted statistical percentiles, and documented records. Add an independently sourced recognition signal and normalize it by league and era. Validate against a reviewed sample across all four leagues and multiple eras before raising confidence.
+## Matching and confidence
+Source records are matched to the player master by normalized full name within league. MLB and NBA source tables use source IDs internally for table joins; final linking to the master is name-based. Name collisions and alternate names can cause misses or false matches. Confidence is high for broad MLB/NBA historical joins, medium for partial NFL/NHL evidence, and low for the neutral fallback. Per-league coverage is reported in career_evidence.json.
 
-Potential reference sources include Pro Football Hall of Fame and Pro-Football-Reference awards/participation tables, Basketball-Reference awards and historical leaderboards, Lahman/SABR for MLB history, and the relevant hockey statistical and Hall of Fame registers. These are evidence sources, not proof of public awareness by themselves.
+## What this first pass does not claim
+It does not measure social reach, search interest, media mentions, household-name status, or casual-fan survey recognition. NFL and NHL source coverage is partial. For that reason the game treats the score as an evidence proxy; players without career evidence retain a neutral provisional score of 55. The evidence data stores each athlete's raw signal components and source provenance for review.
 
-No paid API, subscription, or hosted service is required by this implementation. All scores are local static data.
-
-## Reference sources
-- https://www.profootballhof.com/hall-of-famers/years
-- https://www.pro-football-reference.com/hof/index.htm
-- https://www.basketball-reference.com/awards/
-- https://www.basketball-reference.com/about/hof_prob.html
-- https://sabr.org/lahman-database/
+## Next upgrades
+Add stable ID crosswalks; NFL historical awards/HOF and pre-1999 seasons; NHL pre-1990, goalie, trophy and Hall of Fame data; and independent public-awareness signals. Validate against a blinded panel of names from every league and era before calling this a definitive PRI.
