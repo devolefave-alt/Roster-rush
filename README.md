@@ -1,38 +1,39 @@
-# Roster Rush — private friends build
+# Roster Rush — Sports Name Challenge
 
 ## Files
-- `index.html` — playable game.
-- `players.json` — separate, editable player database (423 curated entries).
-- `README.md` — setup and publishing notes.
-
-The player list is embedded into `index.html` for reliable static hosting. `players.json` is the canonical editable export; after changing it, regenerate the embedded `PLAYERS` array in `index.html` (or use the simple replacement workflow described below).
+- `index.html` — playable game; loads the player database from `players.json`.
+- `players.json` — editable all-time player-name database (41,220 records).
+- `DATABASE_SOURCES.md` — source notes, methodology, and coverage limitations.
 
 ## Play locally
-Open `index.html` in a modern browser. No install, account, server, or internet connection is required. Scores are stored in that browser's local storage.
+Open `index.html` in a modern browser. Keep `players.json` beside it so the game can load the database. No install, account, or application server is required. Scores are stored in that browser's local storage.
 
-## Publish a private preview
-Upload `index.html` to a static host such as Netlify, Cloudflare Pages, or GitHub Pages. For a private friends-only preview, enable the host's access protection / password protection. The game itself does not implement account authentication.
+## Publish
+This is a static site and can be hosted on a free static-site plan. The published site must include both `index.html` and `players.json` at the same path. Render's static site service publishes the repository root.
 
-## What is included
-- Classic (five rounds), Sudden Death, and Marathon modes.
-- Daily challenge with the same five letters for a given calendar date (the daily challenge uses the default all-league / either-name setup).
+## Game features
+- Classic, Sudden Death, and Marathon modes.
+- Daily challenge.
 - First-name, last-name, and either-name matching.
-- NFL, NBA, MLB, NHL filters.
-- Easy, Medium, Hard, Expert scoring modifiers.
-- Local leaderboard stored on the current browser/device.
-- Curated athlete database covering current and historical names.
+- NFL, NBA, MLB, and NHL filters.
+- Easy, Medium, Hard, and Expert scoring modifiers.
+- Local leaderboard stored in the current browser.
 
-## Important launch limitations
-This is a polished static prototype, not yet a full online multiplayer product:
-- Local leaderboard entries do not sync between devices.
-- There is no shared room code / live simultaneous multiplayer service or local pass-and-play mode yet.
-- There are no user accounts, server-side anti-cheat, moderation, or centrally managed database.
-- The player list is a curated starter dataset, not a licensed or authoritative live sports feed. Review names, spelling, rights, and league coverage before commercial publication.
+## Database
+The current database contains 41,220 unique name records across the four leagues:
+- NFL: 379
+- NBA: 297
+- MLB: 20,583
+- NHL: 19,961
 
-To make public launch-grade online play, add a backend (for example Supabase or Firebase) for accounts, persistent scores, room state, realtime updates, rate limits, and server-validated scoring. Keep `players.json` as the seed dataset and move the authoritative copy server-side. Add privacy policy, terms, accessibility review, analytics consent as applicable, and hosting/domain configuration.
+The dataset is broad but is not certified exhaustive. NFL and NBA are curated lists; MLB and NHL use broader historical source lists with documented limitations. See [DATABASE_SOURCES.md](DATABASE_SOURCES.md) for details and source links.
 
-## Database maintenance
-`players.json` is plain JSON. Each record has `name`, `league`, and `era`. Keep names unique after punctuation/diacritic normalization. Add aliases in a future schema if you want alternate accepted spellings. Rebuild the `PLAYERS` constant in `index.html` from the JSON before redeploying.
+Each JSON record has `name`, `league`, and `era`. Names are deduplicated within each league using normalized spelling.
+
+## Current limitations
+- Leaderboard entries are local to one browser/device and do not sync.
+- There is no shared room code, simultaneous multiplayer, user accounts, or server-side anti-cheat.
+- The database is not a licensed or authoritative live sports feed. Review names, spelling, rights, and league coverage before commercial publication.
 
 ## Scoring note
-Rarity is currently an estimate based on the number of eligible matching players in the selected local pool. It is not based on real player answer rates. The difficulty selector adjusts points but does not change the database validation rules.
+Rarity is an estimate based on the number of eligible matching players in the selected local pool. It is not based on real player answer rates.
