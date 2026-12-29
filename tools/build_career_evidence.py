@@ -285,12 +285,17 @@ if len(nfl_rows)<10000:
 for r in nfl_rows:
     name=r.get("player_display_name") or r.get("display_name") or r.get("player_name") or r.get("player")
     k=norm(name)
-    if not k or k in pfr_stats_keys: continue
+    if not k: continue
+    if k in pfr_stats_keys:
+        # PFR career totals omit kicking, so retain the NFL's kicker-specific
+        # field-goal / extra-point evidence without duplicating other stats.
+        nfl[k]["production"]+=num(r,"fg_made")*.5+num(r,"pat_made")*.1+num(r,"gwfg_made")*1.5
+        continue
     q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
     q["games"]+=num(r,"games","games_played","gp")
     season=int(num(r,"season") or 0)
     if season:nflverse_seasons[k].add(season)
-    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
+    weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0,"punt_return_yards":.003,"kickoff_return_yards":.003,"fg_made":.5,"pat_made":.1,"gwfg_made":1.5}
     q["production"]+=sum(num(r,field)*weight for field,weight in weights.items())
 for k,seasons in nflverse_seasons.items():
     nfl[k]["seasons"]=max(nfl[k]["seasons"],len(seasons))
