@@ -178,7 +178,7 @@ def main():
                 "awards": round(p.get("awards", 0.0), 2),
                 "hallOfFame": p.get("hof", 0),
             },
-            "sources": ["AIDb NHL career CSVs, sourced from NHL Stats REST", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
+            "sources": ["NHL Stats REST player-season career rows", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
         }
 
     master = load_json(ROOT / "players.json", []) + load_json(ROOT / "current_players.json", [])
@@ -204,7 +204,7 @@ def main():
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
     evidence["sources"]["nhl_career_stats"] = (
-        "https://aidb.si/d/nhl-skater-career.csv and https://aidb.si/d/nhl-goalie-career.csv "
+        "https://api.nhle.com/stats/rest/en/skater/summary and https://api.nhle.com/stats/rest/en/goalie/summary "
         "(one career row per NHL player; statistics sourced from NHL Stats REST)"
     )
     evidence["sources"]["nhl_honors"] = (
@@ -212,7 +212,7 @@ def main():
         f"{BASE}/trophy, {BASE}/award-details, and {BASE}/hof/players"
     )
     evidence["method"] = (
-        "AIDb NHL Stats REST-derived career totals, NHL Records All-Star games, major trophy awards, "
+        "NHL Stats REST player-season career totals, NHL Records All-Star games, major trophy awards, "
         "and Hall of Fame status, ranked within skater/goalie groups and career-start eras"
     )
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
