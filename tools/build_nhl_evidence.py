@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build NHL career-evidence rankings from official NHL Records career tables.
+"""Build NHL career-evidence rankings from NHL Stats API-derived career tables and NHL Records honors.
 
 The evidence score is a transparent career-achievement proxy, not a survey of
 public name recognition. No paid APIs or credentials are required.
@@ -178,7 +178,7 @@ def main():
                 "awards": round(p.get("awards", 0.0), 2),
                 "hallOfFame": p.get("hof", 0),
             },
-            "sources": ["NHL Stats REST career aggregates", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
+            "sources": ["AIDb NHL career CSVs, sourced from NHL Stats REST", "NHL All-Star career tables", "NHL trophy/award register", "Hockey Hall of Fame register"],
         }
 
     master = load_json(ROOT / "players.json", []) + load_json(ROOT / "current_players.json", [])
@@ -204,15 +204,15 @@ def main():
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
     evidence["sources"]["nhl_career_stats"] = (
-        "https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary "
-        "(gameTypeId=2 regular season and 3 playoffs; seasonId 19171918 through 20262027)"
+        "https://aidb.si/d/nhl-skater-career.csv and https://aidb.si/d/nhl-goalie-career.csv "
+        "(one career row per NHL player; statistics sourced from NHL Stats REST)"
     )
     evidence["sources"]["nhl_honors"] = (
         f"{BASE}/all-star-skater-career-stats, {BASE}/all-star-goaltender-career-stats, "
         f"{BASE}/trophy, {BASE}/award-details, and {BASE}/hof/players"
     )
     evidence["method"] = (
-        "NHL Stats REST full-history skater/goalie season rows, NHL Records All-Star games, major trophy awards, "
+        "AIDb NHL Stats REST-derived career totals, NHL Records All-Star games, major trophy awards, "
         "and Hall of Fame status, ranked within skater/goalie groups and career-start eras"
     )
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
