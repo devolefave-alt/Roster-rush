@@ -8,7 +8,7 @@ on:
       - "tools/build_career_evidence.py"
       - "tools/build_nfl_evidence.py"
       - "tools/build_nhl_evidence.py"
-      - "tools/refresh_player_database.py"
+      - "tools/nhl_records_utils.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
@@ -18,7 +18,7 @@ on:
 
 concurrency:
   group: roster-rush-player-refresh
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
