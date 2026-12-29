@@ -19,7 +19,7 @@ For the small set of names with reviewed recognition anchors, the game score is 
 
 ## Matching and confidence
 
-Source records are matched to the player master by normalized full name within league. MLB and NBA source tables use source IDs internally for table joins; final linking to the master is name-based. NHL and NFL career sources also use normalized full-name matching. Name collisions and alternate names can cause misses or false matches. Per-league coverage is reported in `career_evidence.json`; players without a matched evidence profile retain the neutral provisional score of 55.
+Source records are matched to the player master by normalized full name within league. MLB and NBA source tables use source IDs internally for table joins; final linking to the master is name-based. NHL career tables are linked to All-Star and Hall of Fame records through NHL player IDs, then matched to the game master by normalized full name; NFL career sources use normalized full-name matching. Name collisions and alternate names can cause misses or false matches. Per-league coverage is reported in `career_evidence.json`; players without a matched evidence profile retain the neutral provisional score of 55.
 
 ## What this first pass does not claim
 
