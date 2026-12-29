@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - "tools/refresh_player_database.py"
-      - "tools/build_recognition_index.py"
+      - "tools/build_career_evidence.py"
       - "recognition_anchors.json"
+      - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
   schedule:
     - cron: "17 8 * * 1"
@@ -25,13 +26,13 @@ jobs:
           python-version: "3.12"
       - name: Rebuild historical and current player names
         run: python tools/refresh_player_database.py
-      - name: Rebuild league-qualified recognition index
-        run: python tools/build_recognition_index.py
+      - name: Build career evidence and recognition proxy
+        run: python tools/build_career_evidence.py
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add players.json current_players.json recognition.json README.md DATABASE_SOURCES.md
+          git add players.json current_players.json recognition.json career_evidence.json README.md DATABASE_SOURCES.md
           if git diff --cached --quiet; then
             echo "Player database is already current."
           else
