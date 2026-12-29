@@ -60,16 +60,33 @@ def fetch_summary(endpoint, game_type, kind):
     return rows
 
 def fetch_nhl_career_profiles(minimum=7500):
-    """Get every NHL skater and goalie with an official regular-season or playoff game."""
+    """Fetch all-time NHL career participants from NHL Stats REST aggregate reports."""
     profiles, source_rows = {}, {}
-    for kind, endpoint, name_fields, stat_fields in (
+    base = "https://api.nhle.com/stats/rest/en"
+    for kind, endpoint, name_fields, stat_fields, sort_fields in (
         ("skater", "skater/summary", ("skaterFullName", "playerName", "fullName"),
-         ("gamesPlayed", "goals", "assists", "points")),
+         ("gamesPlayed", "goals", "assists", "points"),
+         [{"property": "points", "direction": "DESC"}, {"property": "playerId", "direction": "ASC"}]),
         ("goalie", "goalie/summary", ("goalieFullName", "playerName", "fullName"),
-         ("gamesPlayed", "wins", "shutouts", "saves")),
+         ("gamesPlayed", "wins", "shutouts", "saves"),
+         [{"property": "wins", "direction": "DESC"}, {"property": "playerId", "direction": "ASC"}]),
     ):
         for game_type in (2, 3):
-            rows = fetch_summary(endpoint, game_type, kind)
+            params = urllib.parse.urlencode({
+                "isAggregate": "true", "isGame": "false", "start": "0",
+                "limit": "-1", "sort": json.dumps(sort_fields, separators=(",", ":")),
+                "cayenneExp": f"gameTypeId={game_type} and seasonId<=20262027",
+            })
+            request = urllib.request.Request(f"{base}/{endpoint}?{params}", headers=HEADERS)
+            try:
+                with urllib.request.urlopen(request, timeout=180) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                detail = exc.read().decode("utf-8", errors="replace")[:800]
+                raise RuntimeError(f"NHL Stats REST {endpoint} gameTypeId={game_type} HTTP {exc.code}: {detail}") from exc
+            rows = payload.get("data", [])
+            if not isinstance(rows, list) or not rows:
+                raise RuntimeError(f"NHL Stats REST returned no {kind} rows for game type {game_type}")
             source_rows[f"{kind}_{game_type}"] = len(rows)
             for row in rows:
                 name = next((row.get(field) for field in name_fields if row.get(field)), "")
@@ -82,9 +99,6 @@ def fetch_nhl_career_profiles(minimum=7500):
                     "era": 0, "games": 0.0, "seasons": 0,
                     "production": 0.0, "positionGroup": kind, "_stats": {},
                 })
-                # isAggregate=true produces one career aggregate per player
-                # across teams for each game type; regular season and playoffs
-                # are then combined here.
                 p["games"] += number(row, "gamesPlayed", "games_played")
                 for field in stat_fields[1:]:
                     p["_stats"][field] = p["_stats"].get(field, 0.0) + number(row, field)
@@ -98,20 +112,13 @@ def fetch_nhl_career_profiles(minimum=7500):
     for p in profiles.values():
         stats = p.pop("_stats", {})
         if p["positionGroup"] == "skater":
-            p["production"] = (
-                math.log1p(stats.get("points", 0.0))
-                + math.log1p(stats.get("goals", 0.0)) * 0.35
-                + math.log1p(stats.get("assists", 0.0)) * 0.25
-            )
+            production = math.log1p(stats.get("points", 0.0)) + math.log1p(stats.get("goals", 0.0)) * 0.35 + math.log1p(stats.get("assists", 0.0)) * 0.25
         else:
-            p["production"] = (
-                math.log1p(stats.get("wins", 0.0)) * 0.9
-                + math.log1p(stats.get("shutouts", 0.0)) * 1.2
-                + math.log1p(stats.get("saves", 0.0)) * 0.03
-            )
+            production = math.log1p(stats.get("wins", 0.0)) * 0.9 + math.log1p(stats.get("shutouts", 0.0)) * 1.2 + math.log1p(stats.get("saves", 0.0)) * 0.03
+        p["production"] = production
         key = normalize(p["name"])
         if key and (key not in by_name or p["games"] > by_name[key]["games"]):
             by_name[key] = p
     if len(by_name) < minimum:
-        raise RuntimeError(f"NHL Stats REST career summary unexpectedly small: {len(by_name)}; rows={source_rows}")
+        raise RuntimeError(f"NHL Stats REST career summary unexpectedly small: {len(by_name)} distinct players; rows={source_rows}")
     return by_name, source_rows
