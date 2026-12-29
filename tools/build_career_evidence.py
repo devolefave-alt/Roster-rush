@@ -30,6 +30,7 @@ URLS={
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
  "nfl_stats":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_stats.csv (all-era Pro Football Reference-derived career totals)",
  "nfl_draft":"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv (PFR career honors and value, drafted players 1980 onward)",
+ "nfl_career_stats":"https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_stats.csv (PFR-derived all-era career totals)",
 
 }
 def fetch_csv(key):
@@ -171,17 +172,29 @@ for kind,endpoint in (("skater","skater-career-scoring-regular-season"),("goalie
     for r in rows:
         first=r.get("first_name") or r.get("firstName") or ""
         last=r.get("last_name") or r.get("lastName") or ""
+        # Records career tables include franchise-specific rows as well as one
+        # all-franchise career row (franchise_id is null). Keep only the latter
+        # to avoid counting the same career once per team plus once overall.
+        franchise=r.get("franchise_id",r.get("franchiseId"))
+        if franchise not in (None,"","null"): continue
         name=(str(first)+" "+str(last)).strip() or r.get("player_name") or r.get("full_name")
         k=norm(name)
         if not k: continue
-        q=nhl.setdefault(k,{"name":name,"era":int(str(r.get("first_season_for_game_type") or "0")[:4] or 0),"gp":0,"production":0.0,"goalie":False,"seasons":0})
-        q["gp"]+=num(r,"games_played","gamesPlayed")
-        q["seasons"]=max(q["seasons"],int(num(r,"seasons_played","seasonsPlayed") or 0))
+        first_season=int(num(r,"first_season_for_game_type","firstSeasonForGameType") or 0)
+        last_season=int(num(r,"last_season_for_game_type","lastSeasonForGameType") or 0)
+        era=first_season//10000 if first_season else 0
+        span=max(0,(last_season//10000)-(first_season//10000)+1) if last_season and first_season else 0
+        q=nhl.setdefault(k,{"name":name,"era":era,"gp":0,"production":0.0,"goalie":False,"seasons":0})
+        q["gp"]=max(q["gp"],num(r,"games_played","gamesPlayed"))
+        q["seasons"]=max(q["seasons"],span,int(num(r,"seasons_played","seasonsPlayed") or 0))
+        if not q["era"] or (era and era<q["era"]): q["era"]=era
         if kind=="skater":
-            q["production"]+=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
+            raw=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
+            q["production"]=max(q["production"],raw)
         else:
             q["goalie"]=True
-            q["production"]+=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
+            raw=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
+            q["production"]=max(q["production"],raw)
 if len(nhl)<5000:
     raise RuntimeError(f"NHL career player coverage unexpectedly small: {len(nhl)}, rows={nhl_rows_total}")
 for k,q in nhl.items():
