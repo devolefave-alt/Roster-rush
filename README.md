@@ -28,7 +28,7 @@ The current database contains 60,931 unique name records across the four leagues
 - MLB: 20,894
 - NHL: 9,350
 
-NFL coverage uses the nflverse roster register (1974 onward) plus earlier curated names; NBA coverage uses an all-time index spanning 1946–47 through 2026–27. MLB uses a debut-filtered historical register; NHL uses official NHL Stats REST all-time skater and goalie career summaries, with a dated current-roster supplement. The combined dataset is broad but not certified exhaustive. See [DATABASE_SOURCES.md](DATABASE_SOURCES.md) for source limits.
+NFL coverage uses the nflverse roster register (1974 onward) plus earlier curated names; NBA coverage uses an all-time index spanning 1946–47 through 2026–27. MLB uses a debut-filtered historical register; NHL uses the NHL public player-ID directory filtered to players with a recorded last NHL season, plus a dated current-roster supplement. The combined dataset is broad but not certified exhaustive. See [DATABASE_SOURCES.md](DATABASE_SOURCES.md) for source limits.
 
 Each JSON record has `name`, `league`, and `era`. Names are deduplicated within each league using normalized spelling.
 
