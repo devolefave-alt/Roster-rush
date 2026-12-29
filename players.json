@@ -1,0 +1,2117 @@
+[
+  {
+    "name": "Patrick Mahomes",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Travis Kelce",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Josh Allen",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Lamar Jackson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Joe Burrow",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Justin Herbert",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jalen Hurts",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Dak Prescott",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Aaron Rodgers",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Derrick Henry",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Christian McCaffrey",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tyreek Hill",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Davante Adams",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Cooper Kupp",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Micah Parsons",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "T.J. Watt",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Myles Garrett",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Sauce Gardner",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "C.J. Stroud",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brock Purdy",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Deebo Samuel",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "A.J. Brown",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Puka Nacua",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Bijan Robinson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Caleb Williams",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Kirk Cousins",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Stefon Diggs",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "George Kittle",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Nick Bosa",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jared Goff",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "LeBron James",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Stephen Curry",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kevin Durant",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Nikola Jokic",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Luka Doncic",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Giannis Antetokounmpo",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jayson Tatum",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Joel Embiid",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Shai Gilgeous-Alexander",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Anthony Edwards",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kawhi Leonard",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Damian Lillard",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Devin Booker",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jimmy Butler",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Donovan Mitchell",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Ja Morant",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Trae Young",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Victor Wembanyama",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyrie Irving",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jaylen Brown",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Paul George",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Zion Williamson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Tyrese Haliburton",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jalen Brunson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Bam Adebayo",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Chet Holmgren",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Klay Thompson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Russell Westbrook",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Derrick Rose",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Draymond Green",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Aaron Judge",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Shohei Ohtani",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Mike Trout",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Mookie Betts",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Ronald Acuna Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Juan Soto",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Freddie Freeman",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Bryce Harper",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Corey Seager",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Gerrit Cole",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Manny Machado",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jose Ramirez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Vladimir Guerrero Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Fernando Tatis Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Bobby Witt Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Paul Goldschmidt",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Pete Alonso",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Francisco Lindor",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Rafael Devers",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Julio Rodriguez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jacob deGrom",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Max Scherzer",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Nolan Arenado",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Yordan Alvarez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Adley Rutschman",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Corbin Carroll",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Gunnar Henderson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Ozzie Albies",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Chris Sale",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Zack Wheeler",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Connor McDavid",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Sidney Crosby",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Alex Ovechkin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Nathan MacKinnon",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Auston Matthews",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Leon Draisaitl",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "David Pastrnak",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Cale Makar",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Igor Shesterkin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Kirill Kaprizov",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jack Hughes",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mikko Rantanen",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Matthew Tkachuk",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Artemi Panarin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Quinn Hughes",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Victor Hedman",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Elias Pettersson",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brady Tkachuk",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Steven Stamkos",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mark Stone",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "William Nylander",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mitch Marner",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Carey Price",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Patrick Kane",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jake Oettinger",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Rasmus Dahlin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Adam Fox",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Drew Doughty",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tage Thompson",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Sam Reinhart",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tom Brady",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Peyton Manning",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Drew Brees",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Brett Favre",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Dan Marino",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "John Elway",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Steve Young",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Terry Bradshaw",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Joe Montana",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Patrick Willis",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Ray Lewis",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Ed Reed",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Deion Sanders",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Randy Moss",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Jerry Rice",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Terrell Owens",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Calvin Johnson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Larry Fitzgerald",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Marvin Harrison",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tony Gonzalez",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Rob Gronkowski",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jason Witten",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "LaDainian Tomlinson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Barry Sanders",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Walter Payton",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Emmitt Smith",
+    "league": "NFL",
+    "era": "historical"
+  },
+  {
+    "name": "Adrian Peterson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Marshawn Lynch",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Frank Gore",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "J.J. Watt",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Aaron Donald",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Bruce Smith",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Reggie White",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Lawrence Taylor",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "DeMarcus Ware",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Charles Woodson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Rod Woodson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Troy Polamalu",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brian Urlacher",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Luke Kuechly",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Von Miller",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Richard Sherman",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Patrick Surtain II",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Aidan Hutchinson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jayden Daniels",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Drake Maye",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Bo Nix",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jahmyr Gibbs",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Saquon Barkley",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Josh Jacobs",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Alvin Kamara",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jonathan Taylor",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "James Cook",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Terry McLaurin",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "CeeDee Lamb",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Justin Jefferson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Ja'Marr Chase",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Garrett Wilson",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Marvin Harrison Jr.",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Rome Odunze",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Trey McBride",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Sam LaPorta",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brock Bowers",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyle Pitts",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Maxx Crosby",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Chris Jones",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Dexter Lawrence",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Quinnen Williams",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jared Allen",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Cameron Heyward",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jalen Ramsey",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Trevon Diggs",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Khalil Mack",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brian Dawkins",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mel Blount",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jack Lambert",
+    "league": "NFL",
+    "era": "mixed"
+  },
+  {
+    "name": "Michael Jordan",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Kobe Bryant",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Magic Johnson",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Larry Bird",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Shaquille O'Neal",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Tim Duncan",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Kareem Abdul-Jabbar",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Bill Russell",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Wilt Chamberlain",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Hakeem Olajuwon",
+    "league": "NBA",
+    "era": "historical"
+  },
+  {
+    "name": "Charles Barkley",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Karl Malone",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "John Stockton",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Allen Iverson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Dwyane Wade",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Dirk Nowitzki",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kevin Garnett",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Steve Nash",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jason Kidd",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Carmelo Anthony",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Vince Carter",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Tracy McGrady",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Ray Allen",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Reggie Miller",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Paul Pierce",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Chris Paul",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "James Harden",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Anthony Davis",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kemba Walker",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Derrick White",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jrue Holiday",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "DeMar DeRozan",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Pascal Siakam",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Domantas Sabonis",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Tyrese Maxey",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "LaMelo Ball",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Paolo Banchero",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Franz Wagner",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Evan Mobley",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jaren Jackson Jr.",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jaime Jaquez Jr.",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jamal Murray",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Aaron Gordon",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Michael Porter Jr.",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jalen Williams",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "De'Aaron Fox",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Cade Cunningham",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Scottie Barnes",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Brandon Ingram",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Zach LaVine",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Bradley Beal",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kristaps Porzingis",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Rudy Gobert",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Alperen Sengun",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Darius Garland",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Donte DiVincenzo",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Brook Lopez",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyle Lowry",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Andre Iguodala",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Tony Parker",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Manu Ginobili",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Patrick Ewing",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "David Robinson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Julius Erving",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Oscar Robertson",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Jerry West",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Isiah Thomas",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Dennis Rodman",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Scottie Pippen",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Grant Hill",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Dominique Wilkins",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Moses Malone",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "George Gervin",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Dwight Howard",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Yao Ming",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Vernon Maxwell",
+    "league": "NBA",
+    "era": "mixed"
+  },
+  {
+    "name": "Babe Ruth",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Hank Aaron",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Willie Mays",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Ted Williams",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Jackie Robinson",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Derek Jeter",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Alex Rodriguez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Barry Bonds",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Ken Griffey Jr.",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Ichiro Suzuki",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Albert Pujols",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Miguel Cabrera",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "David Ortiz",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Chipper Jones",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Cal Ripken Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Tony Gwynn",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Rickey Henderson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Nolan Ryan",
+    "league": "MLB",
+    "era": "historical"
+  },
+  {
+    "name": "Randy Johnson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Greg Maddux",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Pedro Martinez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Roger Clemens",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Mariano Rivera",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Trevor Hoffman",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Mike Piazza",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Ivan Rodriguez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Johnny Bench",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Yogi Berra",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Joe DiMaggio",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Lou Gehrig",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Mickey Mantle",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Sandy Koufax",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Bob Gibson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Ozzie Smith",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Brooks Robinson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Eddie Murray",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Frank Thomas",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jim Thome",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Manny Ramirez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Gary Sheffield",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Vladimir Guerrero",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Curt Schilling",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Roy Halladay",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Justin Verlander",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Clayton Kershaw",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Max Fried",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Corbin Burnes",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Zack Greinke",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Blake Snell",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Tarik Skubal",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Paul Skenes",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Gleyber Torres",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jazz Chisholm Jr.",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Riley Greene",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jackson Holliday",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Jackson Chourio",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Wyatt Langford",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Elly De La Cruz",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Matt Olson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Austin Riley",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyle Tucker",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Christian Yelich",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Brent Rooker",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyle Schwarber",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Marcus Semien",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Dansby Swanson",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Bo Bichette",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Ketel Marte",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Randy Arozarena",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Salvador Perez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "William Contreras",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Logan Webb",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Dylan Cease",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Shane Bieber",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Framber Valdez",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Merrill Kelly",
+    "league": "MLB",
+    "era": "mixed"
+  },
+  {
+    "name": "Wayne Gretzky",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Mario Lemieux",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Bobby Orr",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Gordie Howe",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Mark Messier",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Ray Bourque",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Jaromir Jagr",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Martin Brodeur",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Patrick Roy",
+    "league": "NHL",
+    "era": "historical"
+  },
+  {
+    "name": "Dominik Hasek",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Teemu Selanne",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Steve Yzerman",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Joe Sakic",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Peter Forsberg",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Nicklas Lidstrom",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Chris Pronger",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Scott Niedermayer",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Pavel Bure",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Eric Lindros",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Paul Kariya",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jeremy Roenick",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brett Hull",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mike Modano",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Henrik Lundqvist",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jonathan Toews",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Patrick Sharp",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Duncan Keith",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Anze Kopitar",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Ryan Getzlaf",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Corey Perry",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Claude Giroux",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brad Marchand",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Patrice Bergeron",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Zdeno Chara",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tuukka Rask",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Marc-Andre Fleury",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "John Tavares",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Ryan O'Reilly",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Alex Pietrangelo",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Roman Josi",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Seth Jones",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Charlie McAvoy",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Miro Heiskanen",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jason Robertson",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Kyle Connor",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mark Scheifele",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Tim Stutzle",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Dylan Larkin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Alex DeBrincat",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Timo Meier",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jesper Bratt",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jack Eichel",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Mason McTavish",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Matty Beniers",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Cole Caufield",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Nick Suzuki",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Owen Power",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Moritz Seider",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Lucas Raymond",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Connor Bedard",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Macklin Celebrini",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Matthew Knies",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brock Boeser",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Evgeni Malkin",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Kris Letang",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jake Guentzel",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Brent Burns",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Erik Karlsson",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Dougie Hamilton",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Shea Weber",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Darryl Sittler",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Bobby Clarke",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Phil Esposito",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Jean Beliveau",
+    "league": "NHL",
+    "era": "mixed"
+  },
+  {
+    "name": "Maurice Richard",
+    "league": "NHL",
+    "era": "mixed"
+  }
+]
