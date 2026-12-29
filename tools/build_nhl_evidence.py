@@ -117,12 +117,12 @@ def main():
     seen_awards = set()
     for row in award_rows:
         player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
-        key = player_id_to_key.get(player_id)
+        key = player_id_to_key.get(player_id) or norm(row_name(row))
         if key not in profiles:
             continue
         trophy_id = str(row.get("trophy_id") or row.get("trophyId") or "")
         season_id = str(row.get("season_id") or row.get("seasonId") or "")
-        award_key = (player_id, trophy_id, season_id)
+        award_key = (key, trophy_id, season_id)
         if award_key in seen_awards:
             continue
         seen_awards.add(award_key)
@@ -133,7 +133,7 @@ def main():
     hof_rows = fetch_records("hof/players", minimum=1)
     for row in hof_rows:
         player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
-        key = player_id_to_key.get(player_id) or norm(row.get("misc_full_name"))
+        key = player_id_to_key.get(player_id) or norm(row_name(row)) or norm(row.get("misc_full_name"))
         if key in profiles:
             profiles[key]["hof"] = 1
 
