@@ -5,8 +5,8 @@
   "defaultRecognitionScore": 55,
   "defaultConfidence": "low",
   "playerCount": 71848,
-  "scoredPlayerCount": 30270,
-  "coveragePercent": 42.13,
+  "scoredPlayerCount": 30304,
+  "coveragePercent": 42.18,
   "players": {
     "NBA:lebronjames": {
       "score": 100,
@@ -1475,6 +1475,16 @@
     },
     "NHL:sheaweber": {
       "score": 95,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:dkmetcalf": {
+      "score": 58,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:djmoore": {
+      "score": 68,
       "confidence": "medium",
       "source": "career-evidence-v1"
     },
@@ -126846,6 +126856,166 @@
     "NBA:fatlever": {
       "score": 95,
       "confidence": "high",
+      "source": "career-evidence-v1"
+    },
+    "NFL:ccbrown": {
+      "score": 9,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:jasonbrown": {
+      "score": 13,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:joshbrown": {
+      "score": 49,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:raybrown": {
+      "score": 2,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:jeromecarter": {
+      "score": 20,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:andradavis": {
+      "score": 56,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:andredavis": {
+      "score": 37,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:ejhenderson": {
+      "score": 48,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:erinhenderson": {
+      "score": 16,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:tjjohnson": {
+      "score": 22,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:charliejohnson": {
+      "score": 7,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:djjohnson": {
+      "score": 33,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:tyrelljohnson": {
+      "score": 9,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:tomjohnson": {
+      "score": 41,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:travisjohnson": {
+      "score": 34,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:tyjohnson": {
+      "score": 76,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:daryljones": {
+      "score": 32,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:djjones": {
+      "score": 51,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:dhanijones": {
+      "score": 35,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:mikelewis": {
+      "score": 21,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:chrislong": {
+      "score": 45,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:turkmcbride": {
+      "score": 28,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:mattmoore": {
+      "score": 18,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:deljuanrobinson": {
+      "score": 23,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:alsmith": {
+      "score": 50,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:alexsmith": {
+      "score": 60,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:kevinsmith": {
+      "score": 54,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:bracywalker": {
+      "score": 33,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:brianwalker": {
+      "score": 30,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:tankwilliams": {
+      "score": 35,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:djwilliams": {
+      "score": 50,
+      "confidence": "medium",
+      "source": "career-evidence-v1"
+    },
+    "NFL:trentwilliams": {
+      "score": 14,
+      "confidence": "medium",
       "source": "career-evidence-v1"
     },
     "NBA:alaaabdelnaby": {
