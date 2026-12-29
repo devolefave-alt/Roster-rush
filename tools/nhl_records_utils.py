@@ -34,9 +34,9 @@ def fetch_stats_rows(endpoint, game_type, kind):
             "isAggregate": "true",
             "isGame": "false",
             "start": start,
-            "limit": 100,
+            "limit": 1000,
             "sort": '[{"property":"gamesPlayed","direction":"DESC"},{"property":"playerId","direction":"ASC"}]',
-            "cayenneExp": f"gameTypeId={game_type}",
+            "cayenneExp": f"gameTypeId={game_type} and seasonId<=20262027 and seasonId>=19171918",
         })
         url = f"{BASE}/{endpoint}?{query}"
         request = urllib.request.Request(url, headers=HEADERS)
