@@ -94,15 +94,25 @@ def main():
             player_id_to_key[player_id] = key
 
     # Add independent All-Star, major-trophy, and Hockey Hall of Fame signals.
+    allstar_seen = set()
     for endpoint in ("all-star-skater-career-stats", "all-star-goaltender-career-stats"):
         rows = fetch_records(endpoint, minimum=50)
         for row in rows:
-            player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+            player_id = nhl_player_id(row.get("player_id") or row.get("playerId") or row.get("id"))
             key = player_id_to_key.get(player_id) or norm(row_name(row))
-            if key in profiles:
-                profiles[key]["allstar"] = max(
-                    profiles[key]["allstar"], number(row, "games_played", "gamesPlayed")
-                )
+            if key not in profiles:
+                continue
+            row_key = (
+                player_id,
+                str(row.get("season_id") or row.get("seasonId") or ""),
+                str(row.get("nhl_team_id") or row.get("nhlTeamId") or ""),
+                str(row.get("all_star_team_id") or row.get("allStarTeamId") or ""),
+                endpoint,
+            )
+            if row_key in allstar_seen:
+                continue
+            allstar_seen.add(row_key)
+            profiles[key]["allstar"] += number(row, "games_played", "gamesPlayed")
 
     trophies = fetch_records("trophy", minimum=10)
     trophy_names = {
@@ -115,8 +125,15 @@ def main():
     )
     award_rows = fetch_records("award-details", minimum=100)
     seen_awards = set()
+    award_status_counts = {}
     for row in award_rows:
-        player_id = nhl_player_id(row.get("player_id") or row.get("playerId"))
+        status = str(row.get("status") or "").strip().casefold()
+        award_status_counts[status or "(blank)"] = award_status_counts.get(status or "(blank)", 0) + 1
+        # The endpoint contains both winners and finalists. Count only explicit
+        # winner statuses; unknown statuses are deliberately not treated as wins.
+        if status not in {"winner", "won", "w", "winner - selected"}:
+            continue
+        player_id = nhl_player_id(row.get("player_id") or row.get("playerId") or row.get("id"))
         key = player_id_to_key.get(player_id) or norm(row_name(row))
         if key not in profiles:
             continue
@@ -129,6 +146,7 @@ def main():
         trophy_name = trophy_names.get(trophy_id, "")
         weight = 4.0 if any(term in trophy_name for term in major_trophies) else 1.0
         profiles[key]["awards"] += weight
+    print("NHL award status values:", json.dumps(award_status_counts, sort_keys=True))
 
     hof_rows = fetch_records("hof/players", minimum=1)
     for row in hof_rows:
