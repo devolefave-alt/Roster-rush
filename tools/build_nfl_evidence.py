@@ -232,13 +232,17 @@ def main():
     evidence_path = ROOT / "career_evidence.json"
     evidence = load_json(evidence_path, {"version": 1, "players": {}, "coverage": {}})
     evidence_players = evidence.setdefault("players", {})
-    evidence_players = {k: v for k, v in evidence_players.items() if not k.startswith("NFL:")}
+    # Retain valid NFL profiles contributed by nflverse for modern active
+    # players and by the broad register pipeline when PFR career totals are
+    # unavailable. Position-adjusted PFR scores replace only exact matches.
     evidence_players.update(matched)
     evidence["players"] = evidence_players
     coverage = evidence.setdefault("coverage", {})
+    union_nfl = {key for key in evidence_players if key.startswith("NFL:")}
     coverage["NFL"] = {
-        "matched": len(matched), "players": len(nfl_master),
-        "percent": round(100.0 * len(matched) / max(1, len(nfl_master)), 2),
+        "matched": len(union_nfl), "position_adjusted": len(matched),
+        "players": len(nfl_master),
+        "percent": round(100.0 * len(union_nfl) / max(1, len(nfl_master)), 2),
     }
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["method"] = (
