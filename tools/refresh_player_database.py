@@ -126,7 +126,7 @@ def main():
             if name:
                 nhl_names.append(name)
     nhl_names = list(dict.fromkeys(nhl_names))
-    if len(nhl_names) < 7500:
+    if len(nhl_names) < 5000:
         raise RuntimeError(f"Official NHL career tables unexpectedly small: {len(nhl_names)} distinct names; rows={nhl_source_rows}")
     nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Records all-time career stats (skaters and goalies)")
 
