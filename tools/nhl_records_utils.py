@@ -72,62 +72,107 @@ def fetch_stats_rows(endpoint, game_type, kind):
         )
     return rows
 
-def fetch_nhl_career_profiles(minimum=7500):
-    """Aggregate every regular-season and playoff appearance by NHL player ID."""
+def fetch_stats_rows(endpoint, game_type, kind):
+    query = urllib.parse.urlencode({
+        "isAggregate": "false",
+        "isGame": "false",
+        "start": 0,
+        "limit": -1,
+        "sort": '[{"property":"playerId","direction":"ASC"},{"property":"gamesPlayed","direction":"DESC"}]',
+        "factCayenneExp": "gamesPlayed>=1",
+        # Cayenne's required canonical order is gameTypeId, season upper bound,
+        # then season lower bound. Reversing the season bounds returns 400.
+        "cayenneExp": f"gameTypeId={game_type} and seasonId<=20262027 and seasonId>=19171918",
+    })
+    url = f"https://api.nhle.com/stats/rest/en/{endpoint}?{query}"
+    request = urllib.request.Request(url, headers={"User-Agent": "RosterRushEvidenceIndex/2.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=240) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:700]
+        raise RuntimeError(f"NHL Stats REST {endpoint} gameType={game_type} HTTP {exc.code}: {detail}") from exc
+    rows = payload.get("data", [])
+    if not isinstance(rows, list) or not rows:
+        raise RuntimeError(f"NHL Stats REST returned no {kind} rows for gameType={game_type}")
+    return rows
+
+def fetch_stats_career_profiles(minimum):
     profiles, source_rows = {}, {}
-    for kind, endpoint, name_field, stat_fields in (
-        ("skater", "skater/summary", "skaterFullName", ("goals", "assists", "points")),
-        ("goalie", "goalie/summary", "goalieFullName", ("wins", "shutouts", "saves")),
+    for kind, endpoint, stat_fields in (
+        ("skater", "skater/summary", ("goals", "assists", "points")),
+        ("goalie", "goalie/summary", ("wins", "shutouts", "saves")),
     ):
         for game_type in (2, 3):
             rows = fetch_stats_rows(endpoint, game_type, kind)
             source_rows[f"{kind}_{game_type}"] = len(rows)
+            seen_rows = set()
             for row in rows:
-                name = str(row.get(name_field) or row.get("fullName") or row.get("playerName") or "").strip()
-                player_id = str(row.get("playerId") or row.get("player_id") or "").strip()
+                name = row_name(row)
+                player_id = str(row.get("playerId") or row.get("player_id") or "")
                 key = player_id or normalize(name)
                 if not key or not name:
                     continue
-                p = profiles.setdefault(key, {
+                season = int(number(row, "seasonId", "season_id"))
+                team = str(row.get("teamAbbrev") or row.get("teamAbbrevs") or "")
+                dedupe = (kind, game_type, key, season, team)
+                if dedupe in seen_rows:
+                    continue
+                seen_rows.add(dedupe)
+                p = profiles.setdefault((kind, key), {
                     "name": name, "playerId": player_id, "era": 0,
-                    "games": 0.0, "seasons": set(), "production": 0.0,
-                    "positionGroup": kind, "_stats": {},
+                    "games": 0.0, "seasons": set(), "stats": defaultdict(float),
+                    "positionGroup": kind,
                 })
                 p["games"] += number(row, "gamesPlayed", "games_played")
+                if season:
+                    p["seasons"].add(season)
+                    year = season // 10000
+                    if not p["era"] or year < p["era"]:
+                        p["era"] = year
                 for field in stat_fields:
-                    p["_stats"][field] = p["_stats"].get(field, 0.0) + number(row, field)
-                season_id = int(number(row, "seasonId", "season_id"))
-                if season_id:
-                    season_year = season_id // 10000
-                    if not p["era"] or season_year < p["era"]:
-                        p["era"] = season_year
-                    p["seasons"].add(season_id)
-
+                    p["stats"][field] += number(row, field)
     by_name = {}
     for p in profiles.values():
-        stats = p.pop("_stats", {})
+        stats = p.pop("stats")
         p["seasons"] = len(p["seasons"])
         if p["positionGroup"] == "skater":
-            p["production"] = (
-                math.log1p(stats.get("points", 0.0))
-                + math.log1p(stats.get("goals", 0.0)) * 0.35
-                + math.log1p(stats.get("assists", 0.0)) * 0.25
-            )
+            p["production"] = math.log1p(stats["points"]) + math.log1p(stats["goals"]) * .35 + math.log1p(stats["assists"]) * .25
         else:
-            p["production"] = (
-                math.log1p(stats.get("wins", 0.0)) * 0.9
-                + math.log1p(stats.get("shutouts", 0.0)) * 1.2
-                + math.log1p(stats.get("saves", 0.0)) * 0.03
-            )
+            p["production"] = math.log1p(stats["wins"]) * .9 + math.log1p(stats["shutouts"]) * 1.2 + math.log1p(stats["saves"]) * .03
         key = normalize(p["name"])
         if key and (key not in by_name or p["games"] > by_name[key]["games"]):
             by_name[key] = p
     if len(by_name) < minimum:
-        raise RuntimeError(
-            f"NHL season-level career crosswalk unexpectedly small: "
-            f"{len(by_name)} distinct players; source rows={source_rows}"
-        )
+        raise RuntimeError(f"NHL Stats REST career summaries unexpectedly small: {len(by_name)}; rows={source_rows}")
     return by_name, source_rows
+
+def fetch_nhl_career_profiles(minimum=5000):
+    """Prefer full NHL Stats REST season summaries; fall back to official Records tables."""
+    try:
+        return fetch_stats_career_profiles(minimum)
+    except Exception as stats_error:
+        profiles, source_rows = {}, {}
+        for kind, endpoint in (
+            ("skater", "skater-career-scoring-regular-plus-playoffs"),
+            ("goalie", "goalie_career_stats_incl_playoffs"),
+        ):
+            rows = fetch_rows(endpoint)
+            source_rows[kind] = len(rows)
+            for profile in collapse_player_rows(rows, kind):
+                key = normalize(profile["name"])
+                if not key:
+                    continue
+                existing = profiles.get(key)
+                if existing is None or profile["games"] > existing["games"]:
+                    profiles[key] = profile
+        if len(profiles) < minimum:
+            raise RuntimeError(
+                f"NHL Stats REST failed ({stats_error}); Records career tables returned "
+                f"only {len(profiles)} players; rows={source_rows}"
+            )
+        source_rows["stats_rest_fallback"] = str(stats_error)
+        return profiles, source_rows
 
 def fetch_nhl_player_register(minimum=7500):
     """Build the NHL name register from players with an official NHL game appearance."""
