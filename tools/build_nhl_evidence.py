@@ -204,15 +204,14 @@ def main():
     evidence["generatedAt"] = datetime.now(timezone.utc).isoformat()
     evidence["sources"] = evidence.setdefault("sources", {})
     evidence["sources"]["nhl_career_stats"] = (
-        "https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary "
-        "(isAggregate=true; regular-season gameTypeId=2 and playoff gameTypeId=3)"
+        f"{BASE}/skater-career-scoring-regular-plus-playoffs and {BASE}/goalie_career_stats_incl_playoffs"
     )
     evidence["sources"]["nhl_honors"] = (
         f"{BASE}/all-star-skater-career-stats, {BASE}/all-star-goaltender-career-stats, "
         f"{BASE}/trophy, {BASE}/award-details, and {BASE}/hof/players"
     )
     evidence["method"] = (
-        "NHL Stats REST regular-season and playoff career aggregates, NHL Records All-Star games, major trophy awards, "
+        "NHL Records all-time career tables, All-Star games, major trophy awards, "
         "and Hall of Fame status, ranked within skater/goalie groups and career-start eras"
     )
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
