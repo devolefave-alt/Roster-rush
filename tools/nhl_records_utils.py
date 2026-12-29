@@ -114,8 +114,9 @@ def collapse_player_rows(rows, kind):
                 + math.log1p(number(merged, "shutouts")) * 1.2
                 + math.log1p(number(merged, "saves")) * 0.03
             )
+        player_id = merged.get("player_id") or merged.get("playerId") or player_rows[0].get("player_id") or player_rows[0].get("playerId") or ""
         output.append({
-            "name": name, "era": era, "games": games, "seasons": seasons,
+            "name": name, "playerId": str(player_id), "era": era, "games": games, "seasons": seasons,
             "production": production, "positionGroup": kind,
         })
     return output
