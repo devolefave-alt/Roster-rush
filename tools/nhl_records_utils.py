@@ -28,7 +28,6 @@ def fetch_stats_rows(endpoint, game_type, kind):
     base_params = {
         "isAggregate": "true",
         "isGame": "false",
-        "factCayenneExp": "gamesPlayed>=1",
         "sort": "playerId",
         "dir": "ASC",
         "cayenneExp": (
