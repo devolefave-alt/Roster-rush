@@ -13,16 +13,19 @@ Last assembled: 2026-12-28
 - **NFL — curated all-time expansion.** Retains the prior game database and adds a broad set of historical names from the NFL 100 All-Time Team and Pro Football Reference historical lists. This is not a complete appearance register. Sources: https://www.nfl.com/100/all-time-team/ and https://www.pro-football-reference.com/awards/nfl-100-all-time-team.htm
 - **NBA — curated NBA/ABA expansion.** Retains the prior game database and adds a broad set of historical NBA/ABA names cross-checked against the Basketball-Reference all-player index and historical player/Hall of Fame references. This is not a complete appearance register. References: https://www.basketball-reference.com/players/ and https://aidb.si/d/nba-players
 
+
+- **Current roster supplement — ESPN-reported snapshot dated 2026-12-28.** `current_players.json` contains names missing from the historical file after normalization, drawn from all 124 current NBA, NFL, MLB, and NHL franchise roster feeds in the public [LAST LEGEND active-roster snapshot](https://github.com/AlexRosen23/LASTLEGEND/blob/gh-pages/data/active_rosters_v24.json). The source snapshot was generated at 2026-12-28 21:30 UTC from ESPN public site-v2 team-roster feeds. It lists NBA 529, NFL 2615, MLB 1201, and NHL 876 distinct rostered players before deduplication against the historical file. It includes players ESPN lists on team rosters, including injured/inactive designations; it is not independent official league verification. Added unique names: NFL 2491, NBA 420, MLB 311, NHL 306. The game loads both JSON files and deduplicates defensively.
+
 ## Coverage caveat
 
-This is a substantial expansion built from public historical references, but it is **not certified exhaustive for every player in all four leagues**. MLB uses a debut-filtered historical player register; NHL uses a near-complete player register as described by its maintainers. NFL and NBA are still curated lists rather than fully appearance-derived registers. A missing name in either league is a data gap, not evidence that the athlete never played.
+This is a broad multi-source database, but it is **not certified exhaustive for every player in all four leagues**. The current-roster supplement improves coverage of players listed on teams in the 2026 season. MLB uses a debut-filtered historical player register; NHL uses a broad historical player register with documented limitations. Historical NFL and NBA coverage remains curated rather than a complete appearance-derived register. Current team-roster coverage is a dated snapshot and can change with transactions. A missing historical name is a data gap, not evidence that the athlete never played.
 
 ## Counts
 
 | League | Players |
 |---|---:|
-| NFL | 379 |
-| NBA | 297 |
-| MLB | 20583 |
-| NHL | 19961 |
-| **Total** | **41220** |
+| NFL | 2870 |
+| NBA | 717 |
+| MLB | 20894 |
+| NHL | 20267 |
+| **Total** | **44748** |
