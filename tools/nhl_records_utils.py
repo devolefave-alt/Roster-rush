@@ -121,7 +121,7 @@ def collapse_player_rows(rows, kind):
         })
     return output
 
-def fetch_nhl_career_profiles(minimum=7500):
+def fetch_nhl_career_profiles(minimum=5000):
     profiles, source_rows = {}, {}
     endpoints = (
         ("skater", "skater-career-scoring-regular-plus-playoffs"),
