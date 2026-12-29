@@ -147,6 +147,7 @@ def fetch_nhl_player_register(minimum=7500):
         last_season = row.get("lastSeasonId") or row.get("last_season_id")
         if not last_season:
             continue
+        first_season = row.get("firstSeasonId") or row.get("first_season_id") or row.get("firstSeasonForGameType")
         name = str(row.get("name") or row.get("fullName") or row.get("playerName") or "").strip()
         if not name:
             name = " ".join((str(row.get("firstName") or ""), str(row.get("lastName") or ""))).strip()
@@ -158,6 +159,7 @@ def fetch_nhl_player_register(minimum=7500):
             "name": name,
             "playerId": str(row.get("playerId") or row.get("id") or ""),
             "positionGroup": str(row.get("positionCode") or row.get("position") or ""),
+            "firstSeasonId": str(first_season or ""),
             "lastSeasonId": str(last_season),
         })
     if len(output) < minimum:
