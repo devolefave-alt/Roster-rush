@@ -94,7 +94,7 @@ def main():
         profiles[key] = {
             "name": name, "position": position, "era": int(begin or 0),
             "games": 0.0, "seasons": seasons, "production": 0.0,
-            "registerOnly": True,
+            "awards": 0.0, "hof": 0, "registerOnly": True,
         }
 
     for row in rows:
@@ -154,7 +154,7 @@ def main():
         p = profiles.setdefault(key, {
             "name": name, "position": position, "era": int(begin or 0),
             "games": 0.0, "seasons": 0, "production": 0.0,
-            "registerOnly": False,
+            "awards": 0.0, "hof": 0, "registerOnly": False,
         })
         p["name"] = name
         p["position"] = position
@@ -165,12 +165,32 @@ def main():
         if not p["era"] or (begin and begin < p["era"]):
             p["era"] = int(begin or 0)
 
+    # Add independent NFL honors / Hall of Fame evidence for drafted players
+    # from 1980 onward. Max rather than sum avoids double-counting players
+    # drafted more than once.
+    draft_url = "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv"
+    draft_request = urllib.request.Request(draft_url, headers=HEADERS)
+    with urllib.request.urlopen(draft_request, timeout=180) as response:
+        draft_rows = list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig", errors="replace"))))
+    if len(draft_rows) < 8000:
+        raise RuntimeError(f"NFL draft-honors source unexpectedly small: {len(draft_rows)} rows")
+    for row in draft_rows:
+        key = norm(row.get("pfr_player_name"))
+        if key not in profiles:
+            continue
+        profile_row = profiles[key]
+        honors = number(row, "allpro") * 6.0 + number(row, "probowls") * 1.5
+        profile_row["awards"] = max(profile_row.get("awards", 0.0), honors)
+        hof = str(row.get("hof", "")).strip().lower() in {"true", "1", "yes", "y"}
+        profile_row["hof"] = max(profile_row.get("hof", 0), int(hof))
+
     # Create position- and era-adjusted percentiles, then blend with the
     # all-era position percentile so small cohorts do not dominate.
     raw_values, position_groups, era_groups = {}, defaultdict(dict), defaultdict(dict)
     for key, p in profiles.items():
         raw = math.log1p(max(0.0, p["production"])) * 1.25
         raw += math.log1p(p["games"]) * 0.55 + math.log1p(p["seasons"]) * 0.35
+        raw += math.log1p(p.get("awards", 0.0)) * 0.85 + p.get("hof", 0) * 2.5
         raw_values[key] = raw
         position_groups[p["position"]][key] = raw
         cohort = (p["era"] // 10) * 10 if p["era"] >= 1920 else 0
@@ -194,6 +214,8 @@ def main():
                 "games": round(p["games"], 1),
                 "seasons": p["seasons"],
                 "positionAdjustedProduction": round(p["production"], 2),
+                "awards": round(p.get("awards", 0.0), 2),
+                "hof": p.get("hof", 0),
             },
         }
 
@@ -224,6 +246,7 @@ def main():
         "longevity percentiles blended within broad 10-year career-start cohorts"
     )
     evidence.setdefault("sources", {})["nfl_career_stats"] = SOURCE
+    evidence["sources"]["nfl_draft_honors"] = draft_url
     evidence["sources"]["nfl_player_register"] = register_url
     evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
