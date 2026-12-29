@@ -23,8 +23,9 @@ LEAGUE_OVERRIDES={
     "derek fisher":["NBA"], "manny ramirez":["MLB"], "matt ryan":["NFL"]
 }
 scores={}; unmatched=[]
+player_keys={(p["league"],norm(p["name"])) for p in all_players}
 for name,score in anchors.items():
-    matches=[league for league in ("NFL","NBA","MLB","NHL") if any(p["league"]==league and norm(p["name"])==norm(name) for p in all_players)]
+    matches=[league for league in ("NFL","NBA","MLB","NHL") if (league,norm(name)) in player_keys]
     override=LEAGUE_OVERRIDES.get(name.casefold())
     if override:
         matches=[league for league in matches if league in override]
