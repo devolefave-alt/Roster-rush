@@ -187,6 +187,23 @@ for r in pfr_rows:
     begin=num(r,"career_begin");end=num(r,"career_end")
     q=nfl.setdefault(k,{"name":name,"era":int(begin or 0),"games":0,"production":0.0,"seasons":0})
     if begin and end:q["seasons"]=max(q["seasons"],int(end-begin+1))
+# Drafted-player career honors and approximate value from nflverse/PFR (1980 onward).
+# This adds Hall of Fame, All-Pro, Pro Bowl, and career value signals.
+draft_url="https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv"
+req=urllib.request.Request(draft_url,headers=HEADERS)
+with urllib.request.urlopen(req,timeout=180) as response:
+    draft_rows=list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig",errors="replace"))))
+if len(draft_rows)<8000:
+    raise RuntimeError(f"NFL draft-pick evidence unexpectedly small: {len(draft_rows)}")
+for r in draft_rows:
+    name=r.get("pfr_player_name") or r.get("name_display") or r.get("player_name")
+    k=norm(name)
+    if not k: continue
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
+    hof=str(r.get("hof","")).strip().lower() in ("true","1","yes","y")
+    q["hof"]=max(q.get("hof",0),1 if hof else 0)
+    q["awards"]=q.get("awards",0)+num(r,"allpro")*6+num(r,"probowls")*1.5
+    q["production"]+=num(r,"w_av","av")
 nfl_rows=[]
 for season in range(1999,2027):
     url=f"https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_regpost_{season}.csv"
@@ -202,13 +219,13 @@ for r in nfl_rows:
     name=r.get("player_display_name") or r.get("display_name") or r.get("player_name") or r.get("player")
     k=norm(name)
     if not k: continue
-    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0})
+    q=nfl.setdefault(k,{"name":name,"era":int(num(r,"season") or 0),"games":0,"production":0.0,"seasons":0,"awards":0,"hof":0})
     q["games"]+=num(r,"games","games_played","gp")
     weights={"passing_yards":.002,"passing_tds":.8,"rushing_yards":.006,"rushing_tds":1.0,"receiving_yards":.006,"receiving_tds":1.0,"receptions":.04,"sacks":1.0,"interceptions":1.0,"passing_interceptions":.6,"tackles":.04,"def_sacks":1.0,"def_interceptions":1.0}
     q["production"]+=sum(num(r,f)*w for f,w in weights.items())
 for k,q in nfl.items():
     p=profile("NFL",k,q["name"],q["era"],"high" if q["seasons"] else "medium")
-    ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(q["production"]);ev["seasons"]=q["seasons"]
+    ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(q["production"]);ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
 # Convert raw evidence into percentile scores within league and broad era cohorts.
 by_league=defaultdict(list)
 for key,p in profiles.items():
