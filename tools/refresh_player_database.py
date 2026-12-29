@@ -93,7 +93,7 @@ def main():
 
     nhl_register, nhl_source_rows = fetch_nhl_player_register()
     nhl_names = [profile["name"] for profile in nhl_register]
-    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Records player master register")
+    nhl_added = add_source_names(players, seen, nhl_names, "NHL", "Official NHL Stats REST all-time regular-season and playoff career participant register")
 
     nfl_csv = fetch(NFL_URL).decode("utf-8-sig")
     nfl_rows = csv.DictReader(io.StringIO(nfl_csv))
