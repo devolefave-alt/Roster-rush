@@ -27,6 +27,7 @@ URLS={
  "nhl_stats":"https://records.nhl.com/site/api/skater-career-scoring-regular-season and /goalie-career-stats (all-time regular-season career totals)",
  "nhl_allstar":"https://records.nhl.com/site/api/all-star-skater-career-stats and /all-star-goaltender-career-stats",
  "nhl_hof":"https://records.nhl.com/site/api/hof/players",
+ "nhl_awards":"https://records.nhl.com/site/api/award-details and /trophy",
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
  "nfl_stats":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_stats.csv (all-era Pro Football Reference-derived career totals)",
  "nfl_draft":"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv (PFR career honors and value, drafted players 1980 onward)",
@@ -212,6 +213,19 @@ for endpoint in ("all-star-skater-career-stats","all-star-goaltender-career-stat
         k=nhl_id_to_key.get(player_id) or norm(name)
         if k in nhl:
             nhl[k]["allstar"]=nhl[k].get("allstar",0)+max(1,num(r,"games_played"))
+# NHL award winners add independent trophy evidence. Trophy IDs are
+# resolved through the NHL's own trophy catalogue rather than guessed.
+trophy_rows=nhl_records("trophy",minimum=10)
+trophy_names={str(r.get("id")):(r.get("name") or r.get("short_name") or "").casefold() for r in trophy_rows}
+award_rows=nhl_records("award-details",minimum=100)
+major_trophies=("hart","conn smythe","norris","vezina","calder","selke","art ross","rocket richard","ted lindsay","lester b. pearson")
+for r in award_rows:
+    player_id=str(r.get("player_id") or r.get("playerId") or "")
+    k=nhl_id_to_key.get(player_id)
+    if k in nhl:
+        trophy=trophy_names.get(str(r.get("trophy_id") or r.get("trophyId") or ""),"")
+        weight=4.0 if any(term in trophy for term in major_trophies) else 1.0
+        nhl[k]["awards"]=nhl[k].get("awards",0)+weight
 hof_rows=nhl_records("hof/players",minimum=1)
 for r in hof_rows:
     player_id=str(r.get("player_id") or r.get("playerId") or "")
@@ -222,6 +236,7 @@ for k,q in nhl.items():
     if p:
         p["evidence"]["allstar"]=q.get("allstar",0)
         p["evidence"]["hof"]=q.get("hof",0)
+        p["evidence"]["awards"]=q.get("awards",0)
 def nfl_position_group(value):
     p=str(value or "").upper().strip()
     if p in {"QB","QUARTERBACK"}: return "QB"
