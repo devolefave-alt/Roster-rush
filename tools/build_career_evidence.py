@@ -24,7 +24,9 @@ URLS={
  "nba_teams":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/End%20of%20Season%20Teams.csv",
  "nba_awards":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Award%20Shares.csv",
  "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
- "nhl_stats":"https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary (all-era regular-season aggregates, 1917-2026)",
+ "nhl_stats":"https://records.nhl.com/site/api/skater-career-scoring-regular-season and /goalie-career-stats (all-time regular-season career totals)",
+ "nhl_allstar":"https://records.nhl.com/site/api/all-star-skater-career-stats and /all-star-goaltender-career-stats",
+ "nhl_hof":"https://records.nhl.com/site/api/hof/players",
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
  "nfl_stats":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_stats.csv (all-era Pro Football Reference-derived career totals)",
  "nfl_draft":"https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv (PFR career honors and value, drafted players 1980 onward)",
@@ -147,7 +149,7 @@ def fetch_json(url):
     except urllib.error.HTTPError as exc:
         detail=exc.read().decode("utf-8",errors="replace")[:500]
         raise RuntimeError(f"NHL Records API {exc.code} for {url}: {detail}") from exc
-def nhl_records(endpoint):
+def nhl_records(endpoint,minimum=500):
     rows=[];start_at=0;page_size=1000;total=None
     while total is None or start_at<total:
         params=urllib.parse.urlencode({"start":str(start_at),"limit":str(page_size)})
@@ -159,7 +161,7 @@ def nhl_records(endpoint):
         if not batch: break
         start_at+=len(batch)
         if start_at>50000: raise RuntimeError(f"NHL Records {endpoint} exceeded safety row limit")
-    if len(rows)<500: raise RuntimeError(f"NHL Records {endpoint} unexpectedly small: {len(rows)}")
+    if len(rows)<minimum: raise RuntimeError(f"NHL Records {endpoint} unexpectedly small: {len(rows)}")
     return rows
 nhl={}
 nhl_rows_total={}
@@ -185,6 +187,23 @@ if len(nhl)<5000:
 for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["seasons"]=q["seasons"];ev["goalie"]=1 if q["goalie"] else 0
+# NHL All-Star selections and Hockey Hall of Fame are independent honor signals.
+for endpoint in ("all-star-skater-career-stats","all-star-goaltender-career-stats"):
+    rows=nhl_records(endpoint,minimum=50)
+    for r in rows:
+        name=r.get("full_name") or ((str(r.get("first_name") or "")+" "+str(r.get("last_name") or "")).strip())
+        k=norm(name)
+        if k in nhl:
+            nhl[k]["allstar"]=nhl[k].get("allstar",0)+max(1,num(r,"games_played"))
+hof_rows=nhl_records("hof/players",minimum=1)
+for r in hof_rows:
+    k=norm(r.get("misc_full_name"))
+    if k in nhl: nhl[k]["hof"]=1
+for k,q in nhl.items():
+    p=profiles.get("NHL:"+k)
+    if p:
+        p["evidence"]["allstar"]=q.get("allstar",0)
+        p["evidence"]["hof"]=q.get("hof",0)
 # NFL: PFR-derived historical player register gives career spans across eras;
 # nflverse supplies detailed production from 1999 onward.
 pfr_url="https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_list.csv"
