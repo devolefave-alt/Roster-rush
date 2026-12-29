@@ -132,7 +132,7 @@ def fetch_nhl_player_register(minimum=7500):
     for row in rows:
         if str(row.get("is_deleted", "")).strip().casefold() in {"true", "1", "yes", "y"}:
             continue
-        name = row_name(row).strip() or str(row.get("full_name") or "").strip()
+        name = str(row.get("full_name") or row_name(row) or "").strip()
         key = normalize(name)
         if not key or key in seen:
             continue
