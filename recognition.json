@@ -1,12 +1,12 @@
 {
   "version": 2,
   "scale": "0-100; higher means more widely recognized and therefore a smaller obscurity bonus",
-  "methodology": "League-qualified lookup. Curated anchors are editorial estimates. Players without evidence remain provisional at 55; this is explicitly not a complete empirical popularity ranking. See RECOGNITION_METHODOLOGY.md.",
+  "methodology": "League-qualified lookup. Curated anchors are editorial estimates. Players without evidence remain provisional at 55; this is explicitly not a complete empirical popularity ranking. See RECOGNITION_METHODOLOGY.md. Duplicate-name false positives are disambiguated with explicit league overrides.",
   "defaultRecognitionScore": 55,
   "defaultConfidence": "low",
   "playerCount": 71848,
-  "scoredPlayerCount": 163,
-  "coveragePercent": 0.23,
+  "scoredPlayerCount": 151,
+  "coveragePercent": 0.21,
   "players": {
     "MLB:barrybonds": {
       "score": 100,
@@ -20,22 +20,12 @@
     },
     "MLB:jackierobinson": {
       "score": 100,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NBA:jackierobinson": {
-      "score": 100,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "MLB:williemays": {
       "score": 100,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:williemays": {
-      "score": 100,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "MLB:hankaaron": {
@@ -75,12 +65,7 @@
     },
     "MLB:randyjohnson": {
       "score": 94,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:randyjohnson": {
-      "score": 94,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "MLB:kengriffeyjr": {
@@ -125,12 +110,7 @@
     },
     "NBA:michaeljordan": {
       "score": 100,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:michaeljordan": {
-      "score": 100,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NBA:lebronjames": {
@@ -165,12 +145,7 @@
     },
     "NBA:timduncan": {
       "score": 95,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:timduncan": {
-      "score": 95,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NBA:kevindurant": {
@@ -235,12 +210,7 @@
     },
     "NBA:chrispaul": {
       "score": 94,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:chrispaul": {
-      "score": 94,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NBA:jamesharden": {
@@ -290,17 +260,7 @@
     },
     "NFL:jimbrown": {
       "score": 98,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NHL:jimbrown": {
-      "score": 98,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "MLB:jimbrown": {
-      "score": 98,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NFL:lawrencetaylor": {
@@ -370,12 +330,12 @@
     },
     "NFL:deionsanders": {
       "score": 98,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "MLB:deionsanders": {
       "score": 98,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NFL:reggiewhite": {
@@ -513,14 +473,9 @@
       "confidence": "medium",
       "source": "editorial-anchor"
     },
-    "MLB:derekfisher": {
-      "score": 51,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
     "NBA:derekfisher": {
       "score": 51,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NBA:rajabell": {
@@ -665,12 +620,7 @@
     },
     "MLB:mannyramirez": {
       "score": 89,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NFL:mannyramirez": {
-      "score": 89,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "MLB:carlosbeltran": {
@@ -690,17 +640,7 @@
     },
     "NFL:mattryan": {
       "score": 78,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NHL:mattryan": {
-      "score": 78,
-      "confidence": "low",
-      "source": "editorial-anchor"
-    },
-    "NBA:mattryan": {
-      "score": 78,
-      "confidence": "low",
+      "confidence": "medium",
       "source": "editorial-anchor"
     },
     "NFL:elimanning": {
