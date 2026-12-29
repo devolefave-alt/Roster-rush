@@ -18,7 +18,7 @@ This is a static site and can be hosted on a free static-site plan. The publishe
 - First-name, last-name, and either-name matching.
 - NFL, NBA, MLB, and NHL filters.
 - Easy, Medium, Hard, and Expert scoring modifiers.
-- Rarity-based scoring: less-common surnames and first names earn bonus points, measured against the full combined player database across all four leagues.
+- Athlete-recognition scoring: less-recognized athletes earn larger obscurity bonuses; curated recognition anchors include stars and lesser-known role players across all four leagues.
 - Local leaderboard stored in the current browser.
 
 ## Database
@@ -38,4 +38,4 @@ Each JSON record has `name`, `league`, and `era`. Names are deduplicated within 
 - The database is not a licensed or authoritative live sports feed. Review names, spelling, rights, and league coverage before commercial publication.
 
 ## Scoring note
-Each correct answer earns a letter-pool base score (affected by difficulty) plus a name-rarity bonus. Rarity is estimated from how often the athlete’s first and last name components occur across the full combined player database: surname rarity is weighted more heavily, and uncommon first names add a smaller bonus. This is a reproducible database-based proxy, not real-world player recognition or answer-rate data. Rarity counts include all four leagues, regardless of the leagues selected for a round.
+Each correct answer earns a letter-pool base score (affected by difficulty) plus an obscurity bonus derived from the athlete recognition index. The index is a curated set of recognition anchors scored from 0–100: widely recognized athletes receive little or no bonus, while less-recognized athletes receive more. For example, Barry Bonds is scored at 100 and Bruce Bowen at 24, so Bowen earns a substantially larger obscurity bonus. Athletes not yet included in the curated index receive a provisional neutral recognition score of 55; the interface labels these scores as provisional. The index is an editorial estimate, not a measured survey or live search-popularity ranking. See `recognition.json` for scores and methodology.
