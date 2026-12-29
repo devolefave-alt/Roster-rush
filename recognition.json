@@ -1,157 +1,828 @@
 {
-  "version": 1,
-  "methodology": "Curated recognition anchors, not a complete ranking of every athlete. Scores estimate broad public recognition on a 0–100 scale, adjusted qualitatively for cross-league and era context. Unlisted athletes use a neutral provisional score of 55 until reviewed.",
+  "version": 2,
+  "scale": "0-100; higher means more widely recognized and therefore a smaller obscurity bonus",
+  "methodology": "League-qualified lookup. Curated anchors are editorial estimates. Players without evidence remain provisional at 55; this is explicitly not a complete empirical popularity ranking. See RECOGNITION_METHODOLOGY.md.",
   "defaultRecognitionScore": 55,
+  "defaultConfidence": "low",
+  "playerCount": 71848,
+  "scoredPlayerCount": 163,
+  "coveragePercent": 0.23,
   "players": {
-    "Barry Bonds": 100,
-    "Babe Ruth": 100,
-    "Jackie Robinson": 100,
-    "Willie Mays": 100,
-    "Hank Aaron": 100,
-    "Derek Jeter": 98,
-    "Shohei Ohtani": 100,
-    "Mike Trout": 95,
-    "Aaron Judge": 96,
-    "Alex Rodriguez": 97,
-    "Albert Pujols": 96,
-    "Randy Johnson": 94,
-    "Ken Griffey Jr.": 98,
-    "Ichiro Suzuki": 96,
-    "Nolan Ryan": 98,
-    "Clayton Kershaw": 92,
-    "David Ortiz": 94,
-    "Pedro Martinez": 93,
-    "Greg Maddux": 94,
-    "Tony Gwynn": 93,
-    "Michael Jordan": 100,
-    "LeBron James": 100,
-    "Kobe Bryant": 100,
-    "Stephen Curry": 99,
-    "Magic Johnson": 98,
-    "Larry Bird": 98,
-    "Shaquille O'Neal": 99,
-    "Tim Duncan": 95,
-    "Kevin Durant": 97,
-    "Giannis Antetokounmpo": 94,
-    "Nikola Jokic": 94,
-    "Luka Doncic": 95,
-    "Allen Iverson": 96,
-    "Charles Barkley": 97,
-    "Kareem Abdul-Jabbar": 98,
-    "Dirk Nowitzki": 95,
-    "Dwyane Wade": 96,
-    "Kevin Garnett": 95,
-    "Steve Nash": 94,
-    "Kawhi Leonard": 90,
-    "Chris Paul": 94,
-    "James Harden": 94,
-    "Russell Westbrook": 93,
-    "Jayson Tatum": 90,
-    "Tom Brady": 100,
-    "Patrick Mahomes": 99,
-    "Peyton Manning": 99,
-    "Joe Montana": 99,
-    "Jerry Rice": 100,
-    "Walter Payton": 98,
-    "Jim Brown": 98,
-    "Lawrence Taylor": 98,
-    "Aaron Rodgers": 97,
-    "Drew Brees": 97,
-    "Brett Favre": 97,
-    "Dan Marino": 98,
-    "Emmitt Smith": 97,
-    "Barry Sanders": 98,
-    "Randy Moss": 98,
-    "Calvin Johnson": 96,
-    "Rob Gronkowski": 96,
-    "Travis Kelce": 96,
-    "Lamar Jackson": 94,
-    "Josh Allen": 94,
-    "Deion Sanders": 98,
-    "Reggie White": 96,
-    "Bruce Smith": 95,
-    "Ray Lewis": 97,
-    "Wayne Gretzky": 100,
-    "Mario Lemieux": 99,
-    "Sidney Crosby": 99,
-    "Alex Ovechkin": 99,
-    "Connor McDavid": 97,
-    "Bobby Orr": 99,
-    "Gordie Howe": 99,
-    "Mark Messier": 97,
-    "Jaromir Jagr": 97,
-    "Patrick Roy": 97,
-    "Martin Brodeur": 96,
-    "Steve Yzerman": 96,
-    "Nicklas Lidstrom": 95,
-    "Joe Sakic": 96,
-    "Teemu Selanne": 95,
-    "Pavel Datsyuk": 93,
-    "Carey Price": 93,
-    "Jonathan Toews": 93,
-    "Patrick Kane": 95,
-    "Zdeno Chara": 92,
-    "Bruce Bowen": 24,
-    "Shane Battier": 42,
-    "Tayshaun Prince": 40,
-    "Robert Horry": 54,
-    "Derek Fisher": 51,
-    "Raja Bell": 34,
-    "Kirk Hinrich": 42,
-    "Mike Bibby": 55,
-    "J.J. Redick": 75,
-    "Andre Miller": 38,
-    "Udonis Haslem": 46,
-    "Boris Diaw": 35,
-    "Mehmet Okur": 32,
-    "Andrei Kirilenko": 48,
-    "Richard Jefferson": 49,
-    "Antawn Jamison": 52,
-    "Michael Redd": 42,
-    "Gilbert Arenas": 67,
-    "Baron Davis": 62,
-    "Rashard Lewis": 49,
-    "Bobby Abreu": 53,
-    "Mark Buehrle": 50,
-    "Johan Santana": 62,
-    "Lance Berkman": 54,
-    "Chase Utley": 72,
-    "Jimmy Rollins": 70,
-    "Troy Tulowitzki": 65,
-    "Adrian Beltre": 85,
-    "Roy Halladay": 80,
-    "Tim Lincecum": 78,
-    "Felix Hernandez": 73,
-    "CC Sabathia": 78,
-    "Vladimir Guerrero": 82,
-    "Manny Ramirez": 89,
-    "Carlos Beltran": 78,
-    "Tony Romo": 87,
-    "Philip Rivers": 78,
-    "Matt Ryan": 78,
-    "Eli Manning": 91,
-    "Ben Roethlisberger": 91,
-    "Frank Gore": 78,
-    "LaDainian Tomlinson": 92,
-    "Adrian Peterson": 94,
-    "Marshawn Lynch": 92,
-    "J.J. Watt": 96,
-    "Julius Peppers": 78,
-    "Terrell Owens": 96,
-    "Hines Ward": 80,
-    "Tiki Barber": 74,
-    "Ed Reed": 88,
-    "Pavel Bure": 91,
-    "Peter Forsberg": 88,
-    "Eric Lindros": 88,
-    "Henrik Lundqvist": 87,
-    "Roberto Luongo": 85,
-    "Chris Pronger": 82,
-    "Duncan Keith": 79,
-    "Henrik Zetterberg": 78,
-    "Daniel Alfredsson": 76,
-    "Brad Richards": 72,
-    "Ryan Getzlaf": 75,
-    "Anze Kopitar": 79
-  }
+    "MLB:barrybonds": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:baberuth": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:jackierobinson": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:jackierobinson": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:williemays": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:williemays": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:hankaaron": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:derekjeter": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:shoheiohtani": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:miketrout": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:aaronjudge": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:alexrodriguez": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:albertpujols": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:randyjohnson": {
+      "score": 94,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:randyjohnson": {
+      "score": 94,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:kengriffeyjr": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:ichirosuzuki": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:nolanryan": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:claytonkershaw": {
+      "score": 92,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:davidortiz": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:pedromartinez": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:gregmaddux": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:tonygwynn": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:michaeljordan": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:michaeljordan": {
+      "score": 100,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:lebronjames": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:kobebryant": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:stephencurry": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:magicjohnson": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:larrybird": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:shaquilleoneal": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:timduncan": {
+      "score": 95,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:timduncan": {
+      "score": 95,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:kevindurant": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:giannisantetokounmpo": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:nikolajokic": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:lukadoncic": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:alleniverson": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:charlesbarkley": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:kareemabduljabbar": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:dirknowitzki": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:dwyanewade": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:kevingarnett": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:stevenash": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:kawhileonard": {
+      "score": 90,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:chrispaul": {
+      "score": 94,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:chrispaul": {
+      "score": 94,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:jamesharden": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:russellwestbrook": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:jaysontatum": {
+      "score": 90,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:tombrady": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:patrickmahomes": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:peytonmanning": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:joemontana": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:jerryrice": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:walterpayton": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:jimbrown": {
+      "score": 98,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NHL:jimbrown": {
+      "score": 98,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:jimbrown": {
+      "score": 98,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:lawrencetaylor": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:aaronrodgers": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:drewbrees": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:brettfavre": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:danmarino": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:emmittsmith": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:barrysanders": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:randymoss": {
+      "score": 98,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:calvinjohnson": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:robgronkowski": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:traviskelce": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:lamarjackson": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:joshallen": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:deionsanders": {
+      "score": 98,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:deionsanders": {
+      "score": 98,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:reggiewhite": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:brucesmith": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:raylewis": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:waynegretzky": {
+      "score": 100,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:mariolemieux": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:sidneycrosby": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:alexovechkin": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:connormcdavid": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:bobbyorr": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:gordiehowe": {
+      "score": 99,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:markmessier": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:jaromirjagr": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:patrickroy": {
+      "score": 97,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:martinbrodeur": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:steveyzerman": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:nicklaslidstrom": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:joesakic": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:teemuselanne": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:paveldatsyuk": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:careyprice": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:jonathantoews": {
+      "score": 93,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:patrickkane": {
+      "score": 95,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:zdenochara": {
+      "score": 92,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:brucebowen": {
+      "score": 24,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:shanebattier": {
+      "score": 42,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:tayshaunprince": {
+      "score": 40,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:roberthorry": {
+      "score": 54,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:derekfisher": {
+      "score": 51,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:derekfisher": {
+      "score": 51,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:rajabell": {
+      "score": 34,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:kirkhinrich": {
+      "score": 42,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:mikebibby": {
+      "score": 55,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:jjredick": {
+      "score": 75,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:andremiller": {
+      "score": 38,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:udonishaslem": {
+      "score": 46,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:borisdiaw": {
+      "score": 35,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:mehmetokur": {
+      "score": 32,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:andreikirilenko": {
+      "score": 48,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:richardjefferson": {
+      "score": 49,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:antawnjamison": {
+      "score": 52,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:michaelredd": {
+      "score": 42,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:gilbertarenas": {
+      "score": 67,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:barondavis": {
+      "score": 62,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NBA:rashardlewis": {
+      "score": 49,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:bobbyabreu": {
+      "score": 53,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:markbuehrle": {
+      "score": 50,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:johansantana": {
+      "score": 62,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:lanceberkman": {
+      "score": 54,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:chaseutley": {
+      "score": 72,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:jimmyrollins": {
+      "score": 70,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:troytulowitzki": {
+      "score": 65,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:adrianbeltre": {
+      "score": 85,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:royhalladay": {
+      "score": 80,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:timlincecum": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:felixhernandez": {
+      "score": 73,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:ccsabathia": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:vladimirguerrero": {
+      "score": 82,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "MLB:mannyramirez": {
+      "score": 89,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:mannyramirez": {
+      "score": 89,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "MLB:carlosbeltran": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:tonyromo": {
+      "score": 87,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:philiprivers": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:mattryan": {
+      "score": 78,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NHL:mattryan": {
+      "score": 78,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NBA:mattryan": {
+      "score": 78,
+      "confidence": "low",
+      "source": "editorial-anchor"
+    },
+    "NFL:elimanning": {
+      "score": 91,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:benroethlisberger": {
+      "score": 91,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:frankgore": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:ladainiantomlinson": {
+      "score": 92,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:adrianpeterson": {
+      "score": 94,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:marshawnlynch": {
+      "score": 92,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:jjwatt": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:juliuspeppers": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:terrellowens": {
+      "score": 96,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:hinesward": {
+      "score": 80,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:tikibarber": {
+      "score": 74,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NFL:edreed": {
+      "score": 88,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:pavelbure": {
+      "score": 91,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:peterforsberg": {
+      "score": 88,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:ericlindros": {
+      "score": 88,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:henriklundqvist": {
+      "score": 87,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:robertoluongo": {
+      "score": 85,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:chrispronger": {
+      "score": 82,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:duncankeith": {
+      "score": 79,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:henrikzetterberg": {
+      "score": 78,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:danielalfredsson": {
+      "score": 76,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:bradrichards": {
+      "score": 72,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:ryangetzlaf": {
+      "score": 75,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    },
+    "NHL:anzekopitar": {
+      "score": 79,
+      "confidence": "medium",
+      "source": "editorial-anchor"
+    }
+  },
+  "unmatchedAnchors": []
 }
