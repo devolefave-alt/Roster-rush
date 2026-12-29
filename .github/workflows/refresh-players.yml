@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "tools/refresh_player_database.py"
-      - "tools/build_career_evidence.py"
+      - "tools/build_nfl_evidence.py"
       - "recognition_anchors.json"
       - "RECOGNITION_METHODOLOGY.md"
       - ".github/workflows/refresh-players.yml"
@@ -32,8 +32,8 @@ jobs:
           python-version: "3.12"
       - name: Rebuild historical and current player names
         run: python tools/refresh_player_database.py
-      - name: Build career evidence and recognition proxy
-        run: python tools/build_career_evidence.py
+      - name: Build NFL career evidence and recognition proxy
+        run: python tools/build_nfl_evidence.py
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
