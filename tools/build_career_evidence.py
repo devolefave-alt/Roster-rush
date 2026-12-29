@@ -238,7 +238,7 @@ for r in nfl_rows:
     q["production"]+=sum(num(r,f)*w for f,w in weights.items())
 for k,q in nfl.items():
     p=profile("NFL",k,q["name"],q["era"],"high" if q["seasons"] else "medium")
-    ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(q["production"]);ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
+    ev=p["evidence"];ev["games"]=q["games"];ev["production"]=math.log1p(max(0.0,q["production"]));ev["seasons"]=q["seasons"];ev["awards"]=q.get("awards",0);ev["hof"]=q.get("hof",0)
 # Convert raw evidence into percentile scores within league and broad era cohorts.
 by_league=defaultdict(list)
 for key,p in profiles.items():
