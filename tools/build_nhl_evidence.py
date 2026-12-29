@@ -79,8 +79,8 @@ def row_name(row):
 def main():
     profiles, source_rows = {}, {}
     for kind, endpoint in (
-        ("skater", "skater-career-scoring-regular-season"),
-        ("goalie", "goalie-career-stats"),
+        ("skater", "skater-career-scoring-regular-plus-playoffs"),
+        ("goalie", "goalie_career_stats_incl_playoffs"),
     ):
         rows = fetch_records(endpoint, minimum=500)
         source_rows[kind] = len(rows)
