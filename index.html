@@ -35,4 +35,5 @@ function getScores(){try{return JSON.parse(localStorage.getItem("rosterRushScore
 $("save").onclick=()=>{let a=getScores();a.push({name:$("player").value.trim()||"Player",score,mode,date:new Date().toLocaleDateString()});a.sort((x,y)=>y.score-x.score);localStorage.setItem("rosterRushScores",JSON.stringify(a.slice(0,100)));$("save").disabled=true;$("save").textContent="SAVED"};
 function showBoard(){let a=getScores();$("scores").innerHTML=a.length?"<table><tr><th>#</th><th>Player</th><th>Mode</th><th>Score</th></tr>"+a.slice(0,30).map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+x.name.replace(/[&<>"]/g,"")+"</td><td>"+x.mode+"</td><td>"+x.score+"</td></tr>").join("")+"</table>":"<p class='muted'>No scores yet.</p>";$("home").classList.add("hidden");$("board").classList.remove("hidden")}
 $("start").onclick=()=>begin(false);$("daily").onclick=()=>begin(true);$("boardBtn").onclick=showBoard;$("back").onclick=()=>$("board").classList.add("hidden")||$("home").classList.remove("hidden");$("homeBtn").onclick=()=>$("result").classList.add("hidden")||$("home").classList.remove("hidden");
-</script></body></html>
+</script><!-- Deployment refresh: database build sync -->
+</body></html>
