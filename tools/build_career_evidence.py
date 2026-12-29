@@ -6,7 +6,7 @@ recognition, not a public-awareness survey. Missing source coverage stays
 provisional. All downloads are public and require no API key.
 """
 from __future__ import annotations
-import csv, io, json, math, re, unicodedata, urllib.request, urllib.error
+import csv, io, json, math, re, unicodedata, urllib.request, urllib.error, urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,7 +24,7 @@ URLS={
  "nba_teams":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/End%20of%20Season%20Teams.csv",
  "nba_awards":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Award%20Shares.csv",
  "nba_career":"https://raw.githubusercontent.com/sumitrodatta/bball-reference-datasets/master/Data/Player%20Career%20Info.csv",
- "nhl_stats":"https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary (all-time career aggregates)",
+ "nhl_stats":"https://api.nhle.com/stats/rest/en/skater/summary and /goalie/summary (season-by-season regular-season aggregates, 1917-present)",
  "nfl_register":"https://github.com/NossaGTS/pfyscraper/blob/main/data/player_list.csv (PFR-derived historical career register)",
  "nfl_stats":"https://github.com/nflverse/nflverse-data/releases/tag/stats_player (annual regular-plus-postseason stats, 1999 onward)",
 
@@ -135,35 +135,49 @@ for k,q in nba.items():
     p=profile("NBA",k,q["name"],q["era"],"high")
     ev=p["evidence"];ev["awards"]=q["awards"]+q["teams"];ev["allstar"]=q["allstar"];ev["hof"]=q["hof"];ev["games"]=q["gp"]
     ev["production"]=sum(math.log1p(q["stats"][x])*w for x,w in {"pts":.30,"trb":.18,"ast":.20,"stl":.12,"blk":.12,"mp":.015}.items())
-# NHL: official all-time aggregate reports, including skaters and goalies.
+# NHL: query the official NHL Stats REST API season-by-season. The API's
+# aggregate endpoint requires a season filter; an unfiltered career request
+# returns HTTP 400. Separate skater and goalie reports cover all eras.
 def fetch_json(url):
     req=urllib.request.Request(url,headers=HEADERS)
-    with urllib.request.urlopen(req,timeout=180) as response:
+    with urllib.request.urlopen(req,timeout=90) as response:
         return json.loads(response.read().decode("utf-8"))
-def nhl_report(kind):
+def nhl_season_report(kind,season_id):
+    exp=f"seasonId={season_id} and gameTypeId=2"
     url=(f"https://api.nhle.com/stats/rest/en/{kind}/summary"
-         "?isAggregate=true&isGame=false&limit=-1&cayenneExp=gameTypeId%3D2")
+         f"?isAggregate=true&isGame=false&limit=-1&cayenneExp={urllib.parse.quote(exp)}")
     payload=fetch_json(url)
     rows=payload.get("data",[])
-    if not isinstance(rows,list) or len(rows)<1000:
-        raise RuntimeError(f"NHL {kind} all-time report unexpectedly small")
+    if not isinstance(rows,list): raise RuntimeError(f"Invalid NHL {kind} payload for {season_id}")
     return rows
 nhl={}
-for kind in ("skater","goalie"):
-    for r in nhl_report(kind):
-        name=r.get("skaterFullName") or r.get("goalieFullName") or r.get("playerName")
-        k=norm(name)
-        if not k: continue
-        q=nhl.setdefault(k,{"name":name,"era":0,"gp":0,"production":0.0,"goalie":False})
-        q["gp"]+=num(r,"gamesPlayed","games")
-        if kind=="skater":
-            q["production"]+=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
-        else:
-            q["goalie"]=True
-            q["production"]+=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
+nhl_rows_total={"skater":0,"goalie":0}
+for start_year in range(1917,2027):
+    season_id=f"{start_year}{start_year+1}"
+    for kind in ("skater","goalie"):
+        try:
+            rows=nhl_season_report(kind,season_id)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (400,404): continue
+            raise
+        nhl_rows_total[kind]+=len(rows)
+        for r in rows:
+            name=r.get("skaterFullName") or r.get("goalieFullName") or r.get("playerName")
+            k=norm(name)
+            if not k: continue
+            q=nhl.setdefault(k,{"name":name,"era":start_year,"gp":0,"production":0.0,"goalie":False,"seasons":set()})
+            q["gp"]+=num(r,"gamesPlayed","games")
+            q["seasons"].add(season_id)
+            if kind=="skater":
+                q["production"]+=math.log1p(num(r,"points"))+math.log1p(num(r,"goals"))*.35+math.log1p(num(r,"assists"))*.25
+            else:
+                q["goalie"]=True
+                q["production"]+=math.log1p(num(r,"wins"))*.9+math.log1p(num(r,"shutouts"))*1.2+math.log1p(num(r,"saves"))*.03
+if len(nhl)<5000 or nhl_rows_total["skater"]<10000 or nhl_rows_total["goalie"]<1000:
+    raise RuntimeError(f"NHL season reports unexpectedly small: players={len(nhl)}, rows={nhl_rows_total}")
 for k,q in nhl.items():
     p=profile("NHL",k,q["name"],q["era"],"high")
-    ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["goalie"]=1 if q["goalie"] else 0
+    ev=p["evidence"];ev["games"]=q["gp"];ev["production"]=q["production"];ev["seasons"]=len(q["seasons"]);ev["goalie"]=1 if q["goalie"] else 0
 # NFL: PFR-derived historical player register gives career spans across eras;
 # nflverse supplies detailed production from 1999 onward.
 pfr_url="https://raw.githubusercontent.com/NossaGTS/pfyscraper/main/data/player_list.csv"
