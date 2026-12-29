@@ -15,9 +15,19 @@ players=json.loads((ROOT/"players.json").read_text(encoding="utf-8"))
 current=json.loads((ROOT/"current_players.json").read_text(encoding="utf-8"))
 anchors=json.loads((ROOT/"recognition_anchors.json").read_text(encoding="utf-8"))["players"]
 all_players=players+current
+# Explicitly disambiguate duplicate-name false positives in the source registers.
+LEAGUE_OVERRIDES={
+    "jackie robinson":["MLB"], "willie mays":["MLB"], "randy johnson":["MLB"],
+    "michael jordan":["NBA"], "tim duncan":["NBA"], "chris paul":["NBA"],
+    "jim brown":["NFL"], "deion sanders":["NFL","MLB"],
+    "derek fisher":["NBA"], "manny ramirez":["MLB"], "matt ryan":["NFL"]
+}
 scores={}; unmatched=[]
 for name,score in anchors.items():
     matches=[league for league in ("NFL","NBA","MLB","NHL") if any(p["league"]==league and norm(p["name"])==norm(name) for p in all_players)]
+    override=LEAGUE_OVERRIDES.get(name.casefold())
+    if override:
+        matches=[league for league in matches if league in override]
     if not matches: unmatched.append(name); continue
     for league in matches:
         scores[f"{league}:{norm(name)}"]={"score":int(score),"confidence":"low" if len(matches)>1 else "medium","source":"editorial-anchor"}
