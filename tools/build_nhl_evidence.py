@@ -163,6 +163,7 @@ def main():
     major_trophies = (
         "hart", "conn smythe", "norris", "vezina", "calder", "selke",
         "art ross", "rocket richard", "ted lindsay", "lester b. pearson",
+        "lady byng", "king clancy", "masterton", "jennings", "mark messier",
     )
     award_rows = fetch_records("award-details", minimum=100)
     seen_awards = set()
@@ -185,8 +186,9 @@ def main():
             continue
         seen_awards.add(award_key)
         trophy_name = trophy_names.get(trophy_id, "")
-        weight = 4.0 if any(term in trophy_name for term in major_trophies) else 1.0
-        profiles[key]["awards"] += weight
+        if not any(term in trophy_name for term in major_trophies):
+            continue
+        profiles[key]["awards"] += 4.0
     print("NHL award status values:", json.dumps(award_status_counts, sort_keys=True))
 
     hof_rows = fetch_records("hof/players", minimum=1)
